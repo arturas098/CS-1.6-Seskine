@@ -26,3 +26,16 @@
 Tai 2019 m. failų pagrindu sukurtas reljefas, o ne 1997 m. atkūrimas. Gatvės, šaligatviai, medžiai ir pastatai nėra atskiri 3D objektai. DTM gali išlaikyti dabartinių pylimų, įdubų, važiuojamųjų paviršių reljefą. Monolitų modelius iš de_seskine numatyta naudoti tik vėlesniame pastatų etape po padėties ir istorinių formų patikrinimo.
 
 Istorinių ortofotografijų atskiras rinkinys yra Google Drive: 1997, 2005, 2007, 2009, 2024 m., tuo pačiu bbox, 0,5 m eksporto pikselio žingsniu. Tai ne garantuota 0,5 m šaltinio skiriamoji geba. Vėlesniems 1990–2000 m. paviršiams atkurti 1997 m. sluoksnis bus pagrindinė planimetrinė nuoroda. Šaltinių inventorius ir palyginimas saugomi atskirai.
+
+## v0.1 papildymas — 7 istoriniai monolitai
+Pagal LiDAR viršutinio paviršiaus aukščius bei 1997 m. ortofotografiją atrinkti septyni senojo tipo daugiaaukščiai. Penki pagrindinėje teritorijoje, du kerta reljefo kraštą (šiaurėje bei rytuose; pilnas pastato tūris paliekamas, todėl dalis jo yra už stačiakampio reljefo ribos). Kitų pastatų dar nėra. Ankstesnė reljefo gardelė nepakeista.
+
+Naudota `de_seskine` v03 ankstesnio modelio Šeškinės g. 35 išorės geometrija, jos asimetriškas, dviejų aukščių korpusas, balkonų juostos ir stogo techniniai tūriai. Iš medžiagų tekstūrų imtos spalvos; šiame etape pilnos nuotraukų tekstūros neperkeltos. 4 aukštesniuose variantuose įterpiamos 3 iš ankstesnio modelio vidurinės 2,833 m aukšto sekcijos. Horizontaliai forma priderinta prie LiDAR stogo silueto, orientacija ir mastelis individualūs. Aukštų skaičius preliminarus (viršutinė dalis ~13 arba ~16 aukštų, žemesnė dalis maždaug vienu aukštu mažesnė); stogo techniniai tūriai pritaikyti pagal LiDAR. Tikslūs aukštų skaičiai ir fasadai turi būti patikrinti nuotraukomis.
+
+- `monoliths.obj` + `monoliths.mtl`: išorės tinklas (ta pati metrų koordinačių sistema kaip `terrain_2m.obj`). Be maršrutų ir interjerų.
+- `monoliths.json`: 7 pastatų georeferencijuotos padėtys, stogo ir pagrindo įverčiai, preliminarūs aukštai, kraštinių objektų žymos.
+- `monolith_mesh.gz`, `monolith_template.npz`: pakartotinai naudojama suglaudinta geometrinė forma ir išskirtas originalaus išorės modelio tinklas.
+- `monolits_fit.jpg`: priderintų modelių planas palyginimui su 1997 m. ortofotografija.
+- `fit_monolits.py`, `build_monolits.py`, `detect_extended.py`, `detect_towers.py`, `update_viewer.py` ir `monolith_viewer.js`: apdorojimo kodas (naudojant ankstesnio projekto `v03.html`, kurį reikia gauti iš GitHub Pages; archyve yra išskirtas originalaus išorės modelio tinklas).
+
+HTML peržiūroje galima išjungti monolitų sluoksnį arba priartinti pasirinktą pastatą. CPU atsarginis režimas naudoja tą pačią monolitų geometriją ir 6 m reljefo tinklą, WebGL režimas 2 m reljefo tinklą.
