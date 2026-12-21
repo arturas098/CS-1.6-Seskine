@@ -39,3 +39,7 @@ Naudota `de_seskine` v03 ankstesnio modelio Šeškinės g. 35 išorės geometrij
 - `fit_monolits.py`, `build_monolits.py`, `detect_extended.py`, `detect_towers.py`, `update_viewer.py` ir `monolith_viewer.js`: apdorojimo kodas (naudojant ankstesnio projekto `v03.html`, kurį reikia gauti iš GitHub Pages; archyve yra išskirtas originalaus išorės modelio tinklas).
 
 HTML peržiūroje galima išjungti monolitų sluoksnį arba priartinti pasirinktą pastatą. CPU atsarginis režimas naudoja tą pačią monolitų geometriją ir 6 m reljefo tinklą, WebGL režimas 2 m reljefo tinklą.
+
+## v0.1 peržiūros atnaujinimas — de_seskine overview
+Peržiūra perkelta į tą pačią Three.js versiją, kamerą (ortografinę 3D / plano ir perspektyvinę ėjimo), meniu, šviesų foną bei apšvietimą kaip vartotojo de_seskine v0.3. Iš ankstesnio modelio atkurtos tekstūros ir UV koordinatės, įterptų aukštų UV interpoliuotos. LiDAR režime rodomi 266 001 atrinkti realūs 12 LAS lapų taškai (dabartinė būklė, 140–260 m aukščių filtras). Reljefo gardelė, pastatų vietos, aukščiai ir jų išorės geometrija nekeičiami. Eiti režimas yra tik reljefo peržiūra; neįtraukti interjerai, susidūrimų fizika, laiptinės ar gatvės. Naujam HTML būtina WebGL ir DecompressionStream palaikanti naršyklė.
+- `build_overview.py`, `overview.js`, `overview_data.json`: naujos peržiūros atkūrimo kodas ir integruojami duomenys. Ankstesnė `viewer_template.html` paliekama istoriniam atstatymui.
