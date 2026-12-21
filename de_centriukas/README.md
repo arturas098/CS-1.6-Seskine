@@ -13,7 +13,7 @@
 - DTM riba 156,475–174,490 m; 18,015 m aukščių diapazonas.
 
 ## Failai
-- `index.html`: savarankiška WebGL 2 peržiūra, 2 m žingsnis, 94 376 viršūnės, 187 500 trikampių, duomenys integruoti PNG pavidalu. Nereikia serverio ar CDN. 1× nustatymas reiškia natūralų vertikalų mastelį.
+- `index.html`: savarankiška WebGL 2 peržiūra, 2 m žingsnis (atsarginis CPU režimas su 6 m žingsniu), 94 376 viršūnės, 187 500 trikampių, duomenys integruoti PNG pavidalu. Nereikia serverio ar CDN. 1× nustatymas reiškia natūralų vertikalų mastelį.
 - `terrain_1m.tif`: georeferencijuotas Float32 DTM, šiaurė viršuje; rastrinių pikselių centrai sutampa su tinklo mazgais.
 - `terrain_1m.npy`: 501 × 751 masyvas, pirmoji eilutė = pietūs, stulpeliai iš vakarų į rytus, absoliutūs aukščiai metrais.
 - `terrain_2m.obj`: 2 m trianguliuotas modelis, vietinės koordinatės metrais; +X rytai, +Y aukštyn nuo 156 m, +Z pietūs. (0,0,0) atitinka LKS-94 (579875,6064875,156). Šiaurė yra neigiama Z.
