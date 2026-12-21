@@ -1,0 +1,142 @@
+{
+  "name": "de_centriukas",
+  "version": "0.1",
+  "crs": "EPSG:3346 (LKS-94)",
+  "bbox": [
+    579875,
+    6064875,
+    580625,
+    6065375
+  ],
+  "crop": "approximate half-tile margins around two core tiles, rectangle confirmed using official tile geometries",
+  "width": 750,
+  "height": 500,
+  "grid_spacing_m": 1,
+  "grid_size": [
+    751,
+    501
+  ],
+  "viewer_spacing_m": 2,
+  "viewer_size": [
+    376,
+    251
+  ],
+  "base_elevation": 156,
+  "min_elevation": 156.475,
+  "max_elevation": 174.49,
+  "ground_cells": 309267,
+  "interpolated_cells": 66984,
+  "max_distance_to_measured_m": 35.74,
+  "method": "Class 2, physical range 100–250 m, 1 m node bin median; Delaunay linear gap fill, nearest at hull; streets and sidewalks not modelled separately.",
+  "source": "Vilnius municipal ArcGIS LiDAR dashboard",
+  "tiles": [
+    {
+      "tile": "75_32-0020",
+      "points": 2718203,
+      "ground": 1555461,
+      "rejected_ground": 0,
+      "ground_used": 373520,
+      "sha256": "4e27da6813a395dad2198485e5d8c5869dc185748b92a584df6ea2002246e100",
+      "header_creation_date": "2019-06-10"
+    },
+    {
+      "tile": "75_33-0380",
+      "points": 3914421,
+      "ground": 2024355,
+      "rejected_ground": 0,
+      "ground_used": 557819,
+      "sha256": "de885cbade2d1c36078c1f413218c5dffe07b8d33ab7c07bd4f4c80c7551706d",
+      "header_creation_date": "2019-06-10"
+    },
+    {
+      "tile": "75_33-0400",
+      "points": 3122133,
+      "ground": 1644270,
+      "rejected_ground": 0,
+      "ground_used": 847663,
+      "sha256": "afd5d22cac21e7bc0c44a4fe0e114cec2d341e44d96c5ec7f7885db54f8f9782",
+      "header_creation_date": "2019-06-10"
+    },
+    {
+      "tile": "76_32-0001",
+      "points": 2838659,
+      "ground": 1360724,
+      "rejected_ground": 0,
+      "ground_used": 758025,
+      "sha256": "edcbe67617a8b54dc4ad963e3ebcbb3401409f730a64f3eaba516f324e60aea6",
+      "header_creation_date": "2019-06-10"
+    },
+    {
+      "tile": "76_32-0002",
+      "points": 2506121,
+      "ground": 1509877,
+      "rejected_ground": 0,
+      "ground_used": 798240,
+      "sha256": "2f6b25a6f061a48297c919f91333e2a1aceb1efffb2bbc114b896ae0e94c561e",
+      "header_creation_date": "2019-06-10"
+    },
+    {
+      "tile": "76_32-0003",
+      "points": 2837804,
+      "ground": 1443401,
+      "rejected_ground": 0,
+      "ground_used": 259639,
+      "sha256": "5889050c89043f259f80d6252a3ef8efd11a5fa317c18538019c5b4edd7b1e2e",
+      "header_creation_date": "2019-06-10"
+    },
+    {
+      "tile": "76_33-0361",
+      "points": 4452577,
+      "ground": 2156672,
+      "rejected_ground": 0,
+      "ground_used": 1063609,
+      "sha256": "0ea993512e7bb6091659514b95b181496567b20facdc48f2e4447fb7b99ee32e",
+      "header_creation_date": "2019-06-10"
+    },
+    {
+      "tile": "76_33-0362",
+      "points": 3825981,
+      "ground": 2412536,
+      "rejected_ground": 0,
+      "ground_used": 1154983,
+      "sha256": "c48312be86f58b6927e6749f643bc9880d82024e695b135eac07ba843e0fadd0",
+      "header_creation_date": "2019-06-10"
+    },
+    {
+      "tile": "76_33-0363",
+      "points": 3504820,
+      "ground": 2357788,
+      "rejected_ground": 0,
+      "ground_used": 521396,
+      "sha256": "eec5efed2a72c45501dab73e23a0d5d60e09be8f4b76e95f4dab5001a7d6fc35",
+      "header_creation_date": "2019-06-10"
+    },
+    {
+      "tile": "76_33-0381",
+      "points": 2979933,
+      "ground": 1472995,
+      "rejected_ground": 0,
+      "ground_used": 1472995,
+      "sha256": "ff970e650d069387387990cec2e6b8bcc67e1979ef5f4bbfe1bbff9f003c241e",
+      "header_creation_date": "2019-06-10"
+    },
+    {
+      "tile": "76_33-0382",
+      "points": 2631659,
+      "ground": 1546913,
+      "rejected_ground": 0,
+      "ground_used": 1546913,
+      "sha256": "a0d3e5e661bfb184d5d632011fc3510aef312be9875ad1aa7f436fd537bc8c78",
+      "header_creation_date": "2019-06-10"
+    },
+    {
+      "tile": "76_33-0383",
+      "points": 2723076,
+      "ground": 1540415,
+      "rejected_ground": 4193,
+      "ground_used": 777452,
+      "sha256": "c1d0199a6d1af0fa77685c6a66eca4d15321664ec904aee46fa79ae7868b54d2",
+      "header_creation_date": "2019-06-10"
+    }
+  ]
+}
