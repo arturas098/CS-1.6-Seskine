@@ -38,3 +38,5 @@
 ## V01 aikštės vizualo ir perėjos geometrijos pataisa
 - Pagal naudotojo panoramas: centrinės aikštės raudono bokšto siluetas, žema želdinių sala su akmens kraštu, suolai, spygliuočiai, šviesios trinkelės ir tamsesni intarpai. Aikštės pusės fasadai turi atskirus raudonų plytų, rausvo tinko, vitrinų, stogelių ir stilizuotų iškabų elementus. Medžiagos originalios, ne Street View vaizdų kopijos; detalės interpretuotos vizualiai.
 - Perėjos modelyje rekonstruotas vientisas sienų ir lubų apvalkalas, laiptų pakopų ir parapetų jungtys; vizualus DTM paviršius prie angų interpoliuotas, pradiniai LiDAR failai nepakeisti. Pakartotiniai elementai sujungti į mažiau atvaizdavimo objektų. Judėjimo žingsnis atsižvelgia į kadrų trukmę. Interjero matmenys apytiksliai, ne geodeziniai.
+
+HTML atnaujinimas: `rev=20261222plaza`.
