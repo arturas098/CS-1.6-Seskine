@@ -147,7 +147,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 <script src="assets/v01-10.js?rev=20261222street"></script>
 <script src="assets/v01-11.js?rev=20261222street"></script>
 <script src="assets/v01-12.js?rev=20261222street"></script>
-<script>(async()=>{const packed=window.v01Parts.join("");const input=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));const raw=await new Response(new Blob([input]).stream().pipeThrough(new DecompressionStream("gzip"))).text();const data=JSON.parse(raw);window.centriukasData=data.meta;
+<script src="assets/mono35.js?v=20261222"></script><script>(async()=>{const packed=window.v01Parts.join("");const input=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));const raw=await new Response(new Blob([input]).stream().pipeThrough(new DecompressionStream("gzip"))).text();const data=JSON.parse(raw);const mp=JSON.parse(await new Response(new Blob([Uint8Array.from(atob(window.MONO35_PATCH),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"))).text());data.meshes=data.meshes.filter(x=>x.group!==mp.removeGroup).concat(mp.meshes);Object.assign(data.textures,mp.textures);data.meta.playable=mp.playable;data.meta.details=mp.details;data.meta.obstacles=mp.obstacles;data.meta.buildings=data.meta.buildings.map(x=>x.id===mp.building.id?mp.building:x);window.centriukasData=data.meta;
 const $=s=>document.getElementById(s),T=THREE,M=Math,clamp=(n,a,b)=>M.max(a,M.min(b,n)),m=data.meta;
 const decode=(s,Type)=>{let b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Type(a.buffer)};
 const gh=decode(m.ground_grid.p,Float32Array),nx=m.ground_grid.nx,ny=m.ground_grid.ny,wx=m.width_m/2,wz=m.height_m/2;
@@ -167,7 +167,44 @@ const t=m.tunnel;
 function stairAt(x,z,margin=0){let best=null;for(let s of t.stairs){let q=segment(x,z,s.a,s.b);if(q.d<2.1-margin&&inShape(x,z,s.poly)&&(!best||q.d<best.d))best={y:s.top+(s.floor-s.top)*q.t,t:q.t,s,d:q.d};}return best;}
 function tunnelAt(x,z){let q=segment(x,z,t.centerline[0],t.centerline[1]);let inside=(t.walkable||t.shape).some(p=>inPoly(x,z,p)&&distance(x,z,p)>=R*.75);return inside&&(q.d<2.2&&(inShape(x,z,t.shape)||q.d<1.6)||(t.landings||[]).some(p=>inPoly(x,z,p)))}
 function rampAt(x,z,margin=0){let a=m.ramp?.points||[],best=null;for(let i=0;i<a.length-1;i++){let p=a[i],q=a[i+1],s=segment(x,z,p,q);if(s.d>m.ramp.width_m/2-margin)continue;if(!best||s.d<best.d)best={y:p[2]*(1-s.t)+q[2]*s.t,d:s.d,t:s.t,i};}return best;}
+// Walkable original monolith: coordinates are in the source building's frame.
+const ma=m.details?.monolith_access;
+function ml(x,z){let a=x-ma.origin[0],b=z-ma.origin[1],d=ma.u[0]*ma.v[1]-ma.u[1]*ma.v[0];return [(a*ma.v[1]-b*ma.v[0])/d,(b*ma.u[0]-a*ma.u[1])/d]}
+function mw(u,v){return [ma.origin[0]+u*ma.u[0]+v*ma.v[0],ma.origin[1]+u*ma.u[1]+v*ma.v[1]]}
+function monFloor(x,z,level){
+ if(!ma)return null;let [u,v]=ml(x,z),a=ma.a,b=ma.b,c=ma.c,f=ma.base;
+ if(level==='monoRoof'){
+  let y=null;
+  if(u>-4.29&&u<-2.18&&((v>-.77&&v<1.04)||(v>2.12&&v<4.4)))y=a;
+  else if(v>6.56&&v<8.51&&u>-4.5&&u<1.43)y=a+(c-a)*clamp(M.ceil((u+4.5)/.31)/19,0,1);
+  else if(v>5.47&&v<=6.56&&u>-.12&&u<1.39)y=c;
+  else if(v>1.92&&v<6.12&&u>4.22&&u<5.97)y=b+(a-b)*clamp(M.ceil((v-2)/.25)/16,0,1);
+  else if(u>-3.83&&u<3.83&&v>-5.73&&v<5.77&&!(M.abs(u)>1.87&&M.abs(v)>3.72))y=c;
+  else if(u>-10.49&&u<5.65&&v<13.52&&(v>6.05||u<-4.28&&v>-1.55))y=a;
+  else if(u<10.49&&u>-5.65&&v>-13.52&&(v<-6.05||u>4.28&&v<1.65))y=b;
+  // Continuous link between the actual top stair and the terrace.
+  if(y===null&&u>=-.05&&u<1.39&&v>=5.45&&v<6.70)y=c;
+  if(y===null&&u>-4.65&&u<-3.8&&v>6.2&&v<8.5)y=a;
+  return y===null?null:{y,level:'monoRoof'};
+ }
+ if(level==='ikiRoof'){
+  let b=m.buildings.find(o=>o.id===ma.iki);if(!inShape(x,z,b.geometry)||!b.geometry.some(p=>inPoly(x,z,p)&&distance(x,z,p)>.45))return null;
+  let y=b.roof_abs_m-m.vertical_datum_base_m;
+  for(let p of b.roof_patches)if(inShape(x,z,p.geometry))y=M.max(y,p.height_abs_m-m.vertical_datum_base_m);
+  return {y,level:'ikiRoof'}
+ }
+ if(u>=-14.44&&u<-12.44&&v>.97&&v<3.05){return {y:f+(.86+M.floor((u+14.44)/.333)*.166-ma.oldBase)*ma.scale,level:'monoLobby'}}
+ if(u>=-12.44&&u<-9.05&&M.abs(v-1.97)<.89||
+    u>=-9.05&&u<-4.4&&v>-.93&&v<4.62||
+    u>=-4.4&&u<-2.18&&(v>-.79&&v<1.03||v>2.12&&v<4.4))return {y:f,level:'monoLobby'};
+ return null;
+}
+
 function floorAt(x,z,oldY,level){
+ let mf=monFloor(x,z,level);
+ if(mf)return mf;
+ if(level==='monoRoof'||level==='ikiRoof'||level==='monoLift'||level==='monoZip')return null;
+
  let g=ground(x,z),ps=m.plaza_steps;
  if(ps&&inShape(x,z,ps.geometry)){let q=segment(x,z,ps.a,ps.b);return {y:ps.bottom+(ps.top-ps.bottom)*q.t,level:'plazaSteps'}}
  let s=stairAt(x,z,R*.65),tu=tunnelAt(x,z),br=inShape(x,z,m.bridge.poly),b=bh(x,z);
@@ -187,7 +224,7 @@ function floorAt(x,z,oldY,level){
  if(s&&M.abs(g-s.y)>1.1)return null; // cannot drop through the side
  return {y:g,level:'ground'};
 }
-function valid(x,z,oldY,level){if(!playable(x,z))return null;const n=floorAt(x,z,oldY,level);return n&&!blocked(x,z,R,n.y)&&M.abs(n.y-oldY)<.72?n:null}
+function valid(x,z,oldY,level){if(!playable(x,z))return null;const n=floorAt(x,z,oldY,level);return n&&(n.level.startsWith('mono')||n.level==='ikiRoof'||!blocked(x,z,R,n.y))&&M.abs(n.y-oldY)<.72?n:null}
 function move(pos,dx,dz){let n=M.max(1,M.ceil(M.hypot(dx,dz)/.16));for(let i=0;i<n;i++){let x=pos.x+dx/n,z=pos.z+dz/n,f=valid(x,z,pos.y,pos.level);if(f){Object.assign(pos,{x,z,...f});continue}for(let [xx,zz] of [[x,pos.z],[pos.x,z]]){f=valid(xx,zz,pos.y,pos.level);if(f)Object.assign(pos,{x:xx,z:zz,...f})}}return pos}
 // Public, deterministic checks. Collision is independent of visual layer visibility.
 window.centriukasCollision={playable,blocked,valid,move,ground,floorAt};
@@ -365,7 +402,7 @@ function updateUI(cam){$('n').style.transform='rotate('+angle+'rad)';let l=[1,2,
   p.el.style.setProperty('--bearing',M.atan2(-dx,16+dy)+'rad');
   p.el.style.setProperty('--end-x',dx+'px');p.el.style.setProperty('--end-y',dy+'px');
  }
- if(mode==='walk')$('tips').textContent=(player.level==='tunnel'?'Požeminė perėja':player.level==='stairs'?'Laiptai':player.level==='bridge'?'Viadukas':player.level==='ramp'?'Metalinė rampa':player.level==='plazaSteps'?'Aikštės laiptai':'Žemės lygis')+' · WASD / rodyklės · geltona riba ir pastatai nepraleidžia';
+ if(mode==='walk')$('tips').textContent=(player.level==='monoLobby'?'Monolito laiptinė · E – liftas':player.level==='monoRoof'?'Monolito stogas · laiptai jungia 3 lygius':player.level==='monoLift'?'Liftas juda':player.level==='monoZip'?'Lynas į IKI':player.level==='ikiRoof'?'IKI stogas':player.level==='tunnel'?'Požeminė perėja':player.level==='stairs'?'Laiptai':player.level==='bridge'?'Viadukas':player.level==='ramp'?'Metalinė rampa':player.level==='plazaSteps'?'Aikštės laiptai':'Žemės lygis')+' · WASD / rodyklės · geltona riba ir pastatai nepraleidžia';
 }
 const smokeGroup=new T.Group();scene.add(smokeGroup);let smokeInfo=m.details?.bus;let smokeParticles=[];
 if(smokeInfo){let c=document.createElement('canvas');c.width=c.height=64;let g=c.getContext('2d'),r=g.createRadialGradient(32,32,1,32,32,31);r.addColorStop(0,'rgba(164,171,172,.35)');r.addColorStop(.4,'rgba(167,174,175,.22)');r.addColorStop(1,'rgba(170,175,177,0)');g.fillStyle=r;g.fillRect(0,0,64,64);let tex=new T.CanvasTexture(c);for(let i=0;i<14;i++){let p=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,opacity:.45,depthWrite:false}));smokeGroup.add(p);smokeParticles.push(p)}}
@@ -411,23 +448,47 @@ const tmp=new T.Matrix4();function drawCPU(cam){let img=ctx.createImageData(rw,r
 function draw(){let cam=setupCamera();if(cpu)drawCPU(cam);else drawWeb(cam);updateUI(cam);dirty=false}
 function home(){galleryRide=null;center.set(0,13,0);angle=.92;pitch=.83;span=M.max(420,535*H/W);selected='';$('house').value='';$('detail').textContent='';dirty=true}
 function resize(){W=innerWidth;H=innerHeight;if(cpu){let f=M.min(1,(mode==='walk'?960:1360)/M.max(W,H),M.sqrt((mode==='walk'?720000:1150000)/(W*H)));rw=M.max(1,M.round(W*f));rh=M.max(1,M.round(H*f));can.width=rw;can.height=rh;can.style.width=W+'px';can.style.height=H+'px'}else renderer.setSize(W,H);dirty=true}
-// Architectural lift visualization: an abstract two-stop lift attached to the isolated model.
+// Two original lift platforms, with movement and disembarkation at both levels.
+let monoTrip=null;const liftDeck=[1,2].map(k=>meshes.find(o=>o.d.cat==='mono_m_deck'+k&&o.d.group===mono?.id));
+const journey=document.createElement('button');journey.id='journey';journey.hidden=true;journey.style.cssText='position:fixed;z-index:25;left:50%;bottom:82px;transform:translateX(-50%);border:0;border-radius:12px;padding:12px 17px;background:#1a3736;color:white;font:700 14px system-ui;box-shadow:0 3px 20px #0004;max-width:76vw;white-space:normal;cursor:pointer';document.body.append(journey);
+function faceDir(u,v){let a=mw(0,0),b=mw(u,v);return M.atan2(b[0]-a[0],a[1]-b[1])}
+function deckAt(k,y){let o=liftDeck[k-1];if(!o)return;for(let i=1;i<o.p.length;i+=3)o.p[i]=y;o.obj.geometry.attributes.position.needsUpdate=true;o.obj.geometry.computeBoundingBox();o.obj.frustumCulled=false;dirty=true}
+function monoReset(){monoTrip=null;if(ma)for(let k of [1,2])deckAt(k,ma.base);journey.hidden=true}
 function openGallery(){
- if(!mono)return;galleryRide=null;gallery={progress:0};mode='gallery';selected='';showBuildings=true;photo=false;
- center.set(mono.center[0],mono.base_y+mono.height_m*.40,mono.center[1]);span=M.max(57,mono.height_m*1.50);angle=.75;pitch=.25;$('house').value=mono.id;
- refreshMode();renderGallery();dirty=true
+ if(!ma)return;monoReset();mode='walk';selected='';showBuildings=true;photo=false;$('house').value='';$('detail').textContent='';
+ let [x,z]=ma.entrance;player={x,z,y:ground(x,z),level:'ground'};yaw=faceDir(1,0);look=0;eye.fov=65;refreshMode();dirty=true
 }
-function renderGallery(){if(!gallery)return;let p=gallery.progress;$('liftcar').style.bottom='calc('+p*100+'% - '+p*13+'px)';$('liftProgress').style.width=(p*100)+'%';$('liftStatus').textContent=galleryRide?'Liftas juda…':p>.99?'Stogas':'1 aukštas';$('liftUp').disabled=!!galleryRide||p>.99;$('liftDown').disabled=!!galleryRide||p<.01;$('roofReview').disabled=!!galleryRide||p<.99}
-function rideTo(dest){if(mode!=='gallery')openGallery();if(!gallery||galleryRide)return;galleryRide={start:performance.now(),from:gallery.progress,to:dest,duration:Math.max(900,5100*Math.abs(dest-gallery.progress))};renderGallery();dirty=true}
-function galleryTick(now){if(mode!=='gallery'||!galleryRide)return;let r=galleryRide,a=clamp((now-r.start)/r.duration,0,1),e=a*a*(3-2*a);gallery.progress=r.from+(r.to-r.from)*e;
- center.y=mono.base_y+mono.height_m*(.40+.40*gallery.progress);pitch=.25+.74*gallery.progress;span=M.max(52,mono.height_m*(1.50-.12*gallery.progress));
- if(a>=1)galleryRide=null;renderGallery();dirty=true
+function roofReview(){if(!ma)return;monoReset();mode='walk';selected='';showBuildings=true;photo=false;let [x,z]=mw(.65,7.5);player={x,z,y:ma.c,level:'monoRoof'};yaw=faceDir(0,-1);look=0;refreshMode();dirty=true}
+function liftChoice(){
+ if(mode!=='walk'||!ma)return null;if(monoTrip)return null;
+ let [u,v]=ml(player.x,player.z),onRoof=player.level==='monoRoof';
+ if((player.level==='monoLobby'||onRoof&&M.abs(player.y-ma.a)<.30)&&u>-6.7&&u<-2.05&&v>-1.1&&v<4.62)return {type:'lift',k:v<1.56?1:2,up:!onRoof};
+ if(onRoof&&M.abs(player.y-ma.c)<.35&&M.hypot(u,v)<2.5)return {type:'zip'};
+ if(player.level==='ikiRoof')return {type:'exit'};
+ return null
 }
-function roofReview(){if(mode!=='gallery'||!gallery||gallery.progress<.99)return;pitch=1.18;span=M.max(46,mono.height_m*1.23);center.set(mono.center[0],mono.base_y+mono.height_m*.8,mono.center[1]);dirty=true}
-$('liftUp').onclick=()=>rideTo(1);$('liftDown').onclick=()=>rideTo(0);$('roofReview').onclick=roofReview;$('exitGallery').onclick=()=>{home();setMode('orbit')};
+function liftAction(){
+ let c=liftChoice();if(!c)return;
+ if(c.type==='exit'){stand(ma.landing[0]-25,ma.landing[1]);mode='walk';refreshMode();return}
+ if(c.type==='zip'){let from=[player.x,player.y,player.z],to=[ma.landing[0],ma.landingY,ma.landing[1]];monoTrip={type:'zip',start:performance.now(),duration:8200,from,to};yaw=M.atan2(to[0]-from[0],from[2]-to[2]);look=-.12;player.level='monoZip';dirty=true;return}
+ let k=c.k,u=k===1?-2.91:-2.62,v=k===1?.1:3.26,from=c.up?ma.base:ma.a,to=c.up?ma.a:ma.base;
+ monoTrip={type:'lift',k,u,v,from,to,up:c.up,start:performance.now(),duration:k===1?4500:5200};let [x,z]=mw(u,v);player={x,z,y:from,level:'monoLift'};yaw=faceDir(-1,0);look=0;deckAt(k,from);dirty=true
+}
+function monoTick(now){
+ if(mode!=='walk'){if(monoTrip)monoReset();journey.hidden=true;return}
+ if(monoTrip){let t=monoTrip,q=clamp((now-t.start)/t.duration,0,1);
+  if(t.type==='lift'){let r=clamp((q-.06)/.80,0,1),p=r*r*(3-2*r),y=t.from+(t.to-t.from)*p;deckAt(t.k,y);
+   let [x,z]=mw(t.u-3.25*clamp((q-.86)/.14,0,1),t.v);player={x,z,y,level:q===1?(t.up?'monoRoof':'monoLobby'):'monoLift'};journey.textContent=(t.up?'↑ ':'↓ ')+(t.k===1?'Mažasis':'Didysis')+' liftas · '+(y-ma.base).toFixed(1)+' m';
+  } else{let p=t.from.map((v,i)=>v+(t.to[i]-v)*q);player={x:p[0],y:p[1],z:p[2],level:q===1?'ikiRoof':'monoZip'};journey.textContent='Lynas į IKI · '+M.round(q*100)+' %'}
+  journey.hidden=false;journey.disabled=true;dirty=true;if(q===1)monoTrip=null;return
+ }
+ let c=liftChoice();journey.hidden=!c;journey.disabled=false;
+ if(c)journey.textContent=c.type==='lift'?'E · '+(c.k===1?'Mažasis':'Didysis')+' liftas '+(c.up?'↑ ant stogo':'↓ į kiemą'):c.type==='zip'?'E · Lynas į IKI stogą':'E · Grįžti į žemės lygį';
+}
+journey.onclick=liftAction;
 function focus(id,kind='shape'){galleryRide=null;let b=m.buildings.find(b=>b.id===id);if(!b)return;selected=id;$('house').value=id;showBuildings=true;photo=false;mode=kind==='roof'?'plan':'orbit';center.set(b.center[0],b.ground_abs_m-m.vertical_datum_base_m+b.height_m/2,b.center[1]);span=M.max(35, M.sqrt(b.area_m2)*1.8,b.height_m*1.55);if(kind==='street'){pitch=.21;angle=1.0}else pitch=.75;refreshMode();showDetail(b);dirty=true;}
 function showDetail(b){let top=M.max(b.roof_abs_m,...b.roof_patches.map(p=>p.height_abs_m));$('detail').textContent=b.address+' · '+(top-b.ground_abs_m).toFixed(1)+' m · '+b.roof_patches.length+' stogo dalių'+(b.roof_quality==='low'?' · tikslintina':'');}
-function refreshMode(){if(mode!=='gallery')galleryRide=null;$('liftPanel').hidden=mode!=='gallery';if(cpu)resize();if(renderer){renderer.setPixelRatio(mode==='walk'?M.min(devicePixelRatio,1.15,M.sqrt(1550000/(W*H))):M.min(devicePixelRatio,1.75));}document.body.className=mode==='lidar'?'cloud':mode==='walk'?'street':'';for(let k of ['orbit','plan','lidar','walk']){$(k).classList.toggle('on',k===mode);$(k).setAttribute('aria-pressed',mode===k)}$('tips').textContent=mode==='plan'?'Šiaurė viršuje · Geltona – žaidimo zona · Raudona – modelio riba':mode==='lidar'?'Atrinkti tikrieji LiDAR taškai · aukščiai':mode==='walk'?'WASD / rodyklės · pastatų kolizijos aktyvios':mode==='gallery'?'Monolito architektūros apžvalga · virtualus liftas':'Tempk – sukti · dešiniuoju – stumti · ratuku – artinti';dirty=true}
+function refreshMode(){if(mode!=='gallery')galleryRide=null;$('liftPanel').hidden=true;if(mode!=='walk')monoReset();if(cpu)resize();if(renderer){renderer.setPixelRatio(mode==='walk'?M.min(devicePixelRatio,1.15,M.sqrt(1550000/(W*H))):M.min(devicePixelRatio,1.75));}document.body.className=mode==='lidar'?'cloud':mode==='walk'?'street':'';for(let k of ['orbit','plan','lidar','walk']){$(k).classList.toggle('on',k===mode);$(k).setAttribute('aria-pressed',mode===k)}$('tips').textContent=mode==='plan'?'Šiaurė viršuje · Geltona – žaidimo zona · Raudona – modelio riba':mode==='lidar'?'Atrinkti tikrieji LiDAR taškai · aukščiai':mode==='walk'?'WASD / rodyklės · pastatų kolizijos aktyvios':mode==='gallery'?'Monolito architektūros apžvalga · virtualus liftas':'Tempk – sukti · dešiniuoju – stumti · ratuku – artinti';dirty=true}
 function stand(x,z,prefer='ground'){let found=null;for(let r=0;r<20&&!found;r+=.5){for(let i=0;i<16;i++){let a=i*M.PI/8,xx=x+M.cos(a)*r,zz=z+M.sin(a)*r;if(!playable(xx,zz)||blocked(xx,zz))continue;let y=ground(xx,zz),level='ground';if(prefer==='tunnel'&&tunnelAt(xx,zz)){y=t.floor;level='tunnel'}else if(prefer==='ramp'&&rampAt(xx,zz)){y=rampAt(xx,zz).y;level='ramp'}else if(prefer==='bridge'&&inShape(xx,zz,m.bridge.poly)){y=bh(xx,zz);level='bridge'}else if(stairAt(xx,zz))continue;found={x:xx,z:zz,y,level};break}}if(!found)return false;player=found;yaw=0;look=0;return true}
 function setMode(k){let wasGallery=mode==='gallery';if(wasGallery&&k!=='gallery'){galleryRide=null;home();}if(k==='walk'){if(!stand(center.x,center.z)){stand(-10,0)}selected='';$('detail').textContent='';}else if(k==='plan'){angle=0;selected='';span=M.max(330,460*H/W);}else if(k==='orbit'&&mode==='walk'){home()}mode=k;refreshMode()}
 const spots=[
@@ -435,7 +496,7 @@ const spots=[
  {name:'Perėja',badge:'P',cls:'ct',pos:new T.Vector3((t.centerline[0][0]+t.centerline[1][0])/2,t.floor+3,(t.centerline[0][1]+t.centerline[1][1])/2),action(){let a=t.centerline[0],b=t.centerline[1];stand((a[0]+b[0])/2,(a[1]+b[1])/2,'tunnel');yaw=M.atan2(a[0]-b[0],-(a[1]-b[1]));mode='walk';refreshMode()}},
  {name:'Viadukas',badge:'V',cls:'steps',pos:new T.Vector3((m.bridge.a[0]+m.bridge.b[0])/2,m.bridge.hA,(m.bridge.a[1]+m.bridge.b[1])/2),action(){let a=m.bridge.a,b=m.bridge.b;center.set((a[0]+b[0])/2,m.bridge.hA,(a[1]+b[1])/2);span=115;selected='';mode='orbit';refreshMode()}},
  ...[['Fontanas','F','fountain'],['Rampa','M','ramp'],['Turgelis','T','market'],['3G','3','bus']].filter(v=>m.details?.[v[2]]).map(([name,badge,key])=>{let pos=m.details[key].center;return {name,badge,cls:'steps',pos:new T.Vector3(pos[0],ground(...pos)+1,pos[1]),action(){selected='';center.set(pos[0],ground(...pos)+2,pos[1]);span=key==='ramp'?78:52;pitch=.47;angle=key==='bus'?1.7:.9;mode='orbit';refreshMode()}}}),
- ...(mono?[{name:'Monolitas / liftas',badge:'L',cls:'steps',pos:null,action:openGallery}]:[]),
+ ...(mono?[{name:'Monolitas / liftas',badge:'L',cls:'steps',pos:ma?new T.Vector3(ma.entrance[0],ma.base+1,ma.entrance[1]):null,action:openGallery}]:[]),
  {name:'Ribos',badge:'R',cls:'t',pos:null,action(){showBounds=!showBounds;dirty=true;$('tags').classList.toggle('dim',!showBounds)}}];
 const pins=[];for(let s of spots){let el=document.createElement('button');el.innerHTML='<b class="badge '+s.cls+'">'+s.badge+'</b><span>'+s.name+'</span>';el.title=s.name;el.setAttribute('aria-label',s.name);el.onclick=s.action;$('spotbar').append(el);if(s.pos){let pin=document.createElement('button');pin.className='pin badge '+s.cls;pin.textContent=s.badge;pin.title=s.name;pin.onclick=s.action;$('pins').append(pin);pins.push({el:pin,pos:s.pos})}}
 for(let b of m.buildings){let o=document.createElement('option');o.value=b.id;o.textContent=b.address+' · '+b.id;$('house').append(o)}
@@ -452,14 +513,14 @@ can.onpointerup=e=>{pointers.delete(e.pointerId);if(mode!=='walk'&&mode!=='galle
 can.onpointermove=e=>{let a=pointers.get(e.pointerId);if(!a)return;let dx=e.clientX-a[0],dy=e.clientY-a[1],b=[e.clientX,e.clientY],second=[...pointers.entries()].find(([id])=>id!==e.pointerId);if(mode==='walk'){yaw+=dx*.004;look=clamp(look-dy*.004,-1.15,1.15)}else if(second){let s=second[1],dist=v=>M.hypot(s[0]-v[0],s[1]-v[1]);zoom(M.max(dist(a),5)/M.max(dist(b),5));pan(dx/2,dy/2)}else if(mode==='plan'||e.buttons&6||e.shiftKey)pan(dx,dy);else{angle-=dx*.006;pitch=clamp(pitch+dy*.004,.15,M.PI/2-.001)}pointers.set(e.pointerId,b);dirty=true};
 can.onwheel=e=>{e.preventDefault();zoom(M.exp(clamp(e.deltaY*.0012,-.4,.4)))};
 can.ondblclick=e=>{if(mode==='walk'||mode==='lidar'||mode==='gallery')return;let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/W*2-1,y:1-e.clientY/H*2},setupCamera());let hit=ray.intersectObjects(meshes.filter(o=>o.d.cat==='ground'||o.d.group==='bridge'||o.d.group==='ramp').map(o=>o.obj),false)[0];if(hit&&stand(hit.point.x,hit.point.z,hit.object.userData.group==='bridge'?'bridge':hit.object.userData.group==='ramp'?'ramp':'ground')){mode='walk';refreshMode()}};
-onkeydown=e=>{if(e.code==='Escape'){if(!$('info').hidden)$('info').hidden=true;else setMode('orbit')}keys[e.code]=true;if(mode==='walk'&&e.code.startsWith('Arrow'))e.preventDefault()};onkeyup=e=>keys[e.code]=false;onblur=()=>{keys={};pointers.clear()};
+onkeydown=e=>{if(e.code==='Escape'){if(!$('info').hidden)$('info').hidden=true;else setMode('orbit')}if(e.code==='KeyE'&&!e.repeat&&mode==='walk')liftAction();keys[e.code]=true;if(mode==='walk'&&e.code.startsWith('Arrow'))e.preventDefault()};onkeyup=e=>keys[e.code]=false;onblur=()=>{keys={};pointers.clear()};
 for(let b of document.querySelectorAll('#stick button')){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.code]=true;b.classList.add('down')};b.onpointercancel=b.onpointerup=b.onlostpointercapture=()=>{keys[b.dataset.code]=false;b.classList.remove('down')}}
-let prev=0;function tick(now){let dt=prev?M.min(.50,(now-prev)/1000):0;prev=now;galleryTick(now);if(mode==='walk'){let fw=Number(!!keys.KeyW||!!keys.ArrowUp)-Number(!!keys.KeyS||!!keys.ArrowDown),rt=Number(!!keys.KeyD)-Number(!!keys.KeyA),turn=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);if(turn){yaw+=turn*dt*1.65;dirty=true}if(fw||rt){let k=dt*(keys.ShiftLeft?7.2:4.7)/M.hypot(fw,rt);move(player,k*(fw*M.sin(yaw)+rt*M.cos(yaw)),k*(-fw*M.cos(yaw)+rt*M.sin(yaw)));dirty=true}}
+let prev=0;function tick(now){let dt=prev?M.min(.50,(now-prev)/1000):0;prev=now;monoTick(now);if(mode==='walk'&&!monoTrip){let fw=Number(!!keys.KeyW||!!keys.ArrowUp)-Number(!!keys.KeyS||!!keys.ArrowDown),rt=Number(!!keys.KeyD)-Number(!!keys.KeyA),turn=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);if(turn){yaw+=turn*dt*1.65;dirty=true}if(fw||rt){let k=dt*(keys.ShiftLeft?7.2:4.7)/M.hypot(fw,rt);move(player,k*(fw*M.sin(yaw)+rt*M.cos(yaw)),k*(-fw*M.cos(yaw)+rt*M.sin(yaw)));dirty=true}}
  if(!cpu&&mode==='walk'&&now-lastRender>100)dirty=true;if(dirty&&(now-lastRender>(cpu?45:mode==='walk'?26:0))){draw();lastRender=now}requestAnimationFrame(tick)}
-window.centriukasState=()=>({mode,gallery:gallery?{progress:gallery.progress,riding:!!galleryRide}:null,player:{...player},renderer:cpu?'CPU':'WebGL',selected});window.overviewStats={buildings:m.building_count,roofParts:m.roof_parts,points:m.points,triangles:meshes.reduce((n,o)=>n+o.i.length/3,0),renderer:cpu?'CPU':'WebGL'};
+window.centriukasMonolith={local:ml,world:mw,floor:monFloor,open:openGallery,roof:roofReview,action:liftAction};window.centriukasState=()=>({mode,trip:monoTrip?{...monoTrip}:null,gallery:gallery?{progress:gallery.progress,riding:!!galleryRide}:null,player:{...player},renderer:cpu?'CPU':'WebGL',selected});window.overviewStats={buildings:m.building_count,roofParts:m.roof_parts,points:m.points,triangles:meshes.reduce((n,o)=>n+o.i.length/3,0),renderer:cpu?'CPU':'WebGL'};
 function linkedView(){
  const hash=location.hash.toLowerCase();
- if(hash==='#tunelis'||hash==='#aikste'){
+ if(hash==='#monolitas'){openGallery()}else if(hash==='#stogas'){roofReview()}else if(hash==='#tunelis'||hash==='#aikste'){
   selected='';$('house').value='';$('detail').textContent='';galleryRide=null;
   if(hash==='#tunelis'){
    eye.fov=65;spots.find(s=>s.badge==='P').action();
