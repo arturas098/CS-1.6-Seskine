@@ -47,7 +47,10 @@
       136.714
     ],
     "inside_playable": false,
-    "area_m2": 20.87
+    "open_canopy": false,
+    "area_m2": 20.87,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B1177157981",
@@ -89,7 +92,10 @@
       105.713
     ],
     "inside_playable": false,
-    "area_m2": 9.41
+    "open_canopy": false,
+    "area_m2": 9.41,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B1177467731",
@@ -147,7 +153,10 @@
       52.507
     ],
     "inside_playable": true,
-    "area_m2": 21.97
+    "open_canopy": false,
+    "area_m2": 21.97,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B1336783156",
@@ -197,7 +206,10 @@
       5.039
     ],
     "inside_playable": true,
-    "area_m2": 34.06
+    "open_canopy": false,
+    "area_m2": 34.06,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B1382942581",
@@ -239,7 +251,10 @@
       119.499
     ],
     "inside_playable": true,
-    "area_m2": 9.92
+    "open_canopy": false,
+    "area_m2": 9.92,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B1382942582",
@@ -281,7 +296,10 @@
       132.282
     ],
     "inside_playable": false,
-    "area_m2": 20.06
+    "open_canopy": false,
+    "area_m2": 20.06,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B1382942584",
@@ -323,7 +341,10 @@
       1.437
     ],
     "inside_playable": true,
-    "area_m2": 23.3
+    "open_canopy": false,
+    "area_m2": 23.3,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B1457063242",
@@ -365,7 +386,10 @@
       11.587
     ],
     "inside_playable": true,
-    "area_m2": 40.59
+    "open_canopy": false,
+    "area_m2": 40.59,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B1556587052",
@@ -423,7 +447,10 @@
       -116.862
     ],
     "inside_playable": true,
-    "area_m2": 81.79
+    "open_canopy": false,
+    "area_m2": 81.79,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B811406",
@@ -489,7 +516,10 @@
       69.159
     ],
     "inside_playable": true,
-    "area_m2": 170.95
+    "open_canopy": false,
+    "area_m2": 170.95,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B1593315",
@@ -599,7 +629,10 @@
       -4.413
     ],
     "inside_playable": true,
-    "area_m2": 35.3
+    "open_canopy": false,
+    "area_m2": 35.3,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B320530702",
@@ -745,7 +778,10 @@
       124.898
     ],
     "inside_playable": false,
-    "area_m2": 469.93
+    "open_canopy": false,
+    "area_m2": 469.93,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B228113225",
@@ -923,7 +959,10 @@
       -129.911
     ],
     "inside_playable": false,
-    "area_m2": 487.28
+    "open_canopy": false,
+    "area_m2": 487.28,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B98435658",
@@ -1017,7 +1056,10 @@
       -74.231
     ],
     "inside_playable": false,
-    "area_m2": 309.22
+    "open_canopy": false,
+    "area_m2": 309.22,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B228113228",
@@ -1191,7 +1233,10 @@
       -130.948
     ],
     "inside_playable": false,
-    "area_m2": 735.35
+    "open_canopy": false,
+    "area_m2": 735.35,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B1171289904",
@@ -1233,7 +1278,10 @@
       136.621
     ],
     "inside_playable": false,
-    "area_m2": 22.37
+    "open_canopy": false,
+    "area_m2": 22.37,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B108409484",
@@ -1291,7 +1339,10 @@
       138.083
     ],
     "inside_playable": false,
-    "area_m2": 19.21
+    "open_canopy": false,
+    "area_m2": 19.21,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B62380614",
@@ -1553,7 +1604,10 @@
       -47.516
     ],
     "inside_playable": true,
-    "area_m2": 800.1
+    "open_canopy": false,
+    "area_m2": 800.1,
+    "facade": "modern glazed curtain wall",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B108352963",
@@ -1595,7 +1649,10 @@
       -13.507
     ],
     "inside_playable": true,
-    "area_m2": 65.38
+    "open_canopy": false,
+    "area_m2": 65.38,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B1382942590",
@@ -1633,7 +1690,10 @@
       84.825
     ],
     "inside_playable": false,
-    "area_m2": 4.07
+    "open_canopy": false,
+    "area_m2": 4.07,
+    "facade": "modern glazed curtain wall",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B108352965",
@@ -1703,7 +1763,10 @@
       -74.241
     ],
     "inside_playable": true,
-    "area_m2": 1203.26
+    "open_canopy": false,
+    "area_m2": 1203.26,
+    "facade": "modern glazed curtain wall",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B107365618",
@@ -2041,7 +2104,10 @@
       50.585
     ],
     "inside_playable": true,
-    "area_m2": 914.93
+    "open_canopy": false,
+    "area_m2": 914.93,
+    "facade": "modern glazed curtain wall",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B15875866",
@@ -2211,7 +2277,10 @@
       -47.192
     ],
     "inside_playable": true,
-    "area_m2": 1387.41
+    "open_canopy": false,
+    "area_m2": 1387.41,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B107365607",
@@ -2904,7 +2973,10 @@
       -45.574
     ],
     "inside_playable": true,
-    "area_m2": 1705.43
+    "open_canopy": false,
+    "area_m2": 1705.43,
+    "facade": "red brick / white-grey frames / dark plinth",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B667418896",
@@ -3442,7 +3514,10 @@
       -34.636
     ],
     "inside_playable": true,
-    "area_m2": 1572.9
+    "open_canopy": false,
+    "area_m2": 1572.9,
+    "facade": "red brick / white-grey frames / dark plinth",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B228113227",
@@ -3544,7 +3619,10 @@
       -13.799
     ],
     "inside_playable": true,
-    "area_m2": 194.65
+    "open_canopy": false,
+    "area_m2": 194.65,
+    "facade": "red brick / white-grey frames / dark plinth",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B108318987",
@@ -3606,7 +3684,10 @@
       21.009
     ],
     "inside_playable": true,
-    "area_m2": 596.72
+    "open_canopy": false,
+    "area_m2": 596.72,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B108319006",
@@ -4139,7 +4220,10 @@
       28.121
     ],
     "inside_playable": true,
-    "area_m2": 1372.75
+    "open_canopy": false,
+    "area_m2": 1372.75,
+    "facade": "red brick / white-grey frames / dark plinth",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B667418893",
@@ -4153,241 +4237,7 @@
     "roof_abs_m": 170.56,
     "ground_abs_m": 167.96,
     "roof_quality": "LiDAR",
-    "roof_patches": [
-      {
-        "id": "B667418893_roof_1",
-        "height_abs_m": 171.91,
-        "rise_m": 1.35,
-        "geometry": [
-          [
-            [
-              [
-                -91.966,
-                42.733
-              ],
-              [
-                -91.966,
-                41.733
-              ],
-              [
-                -91.466,
-                41.733
-              ],
-              [
-                -90.966,
-                38.733
-              ],
-              [
-                -89.466,
-                38.233
-              ],
-              [
-                -90.966,
-                43.233
-              ],
-              [
-                -91.466,
-                43.233
-              ],
-              [
-                -91.466,
-                43.733
-              ],
-              [
-                -92.966,
-                43.733
-              ],
-              [
-                -92.966,
-                42.733
-              ]
-            ]
-          ]
-        ]
-      },
-      {
-        "id": "B667418893_roof_2",
-        "height_abs_m": 172.03,
-        "rise_m": 1.47,
-        "geometry": [
-          [
-            [
-              [
-                -88.966,
-                35.733
-              ],
-              [
-                -88.966,
-                34.233
-              ],
-              [
-                -88.466,
-                34.233
-              ],
-              [
-                -88.466,
-                33.233
-              ],
-              [
-                -87.966,
-                33.233
-              ],
-              [
-                -87.466,
-                32.233
-              ],
-              [
-                -86.466,
-                32.233
-              ],
-              [
-                -84.966,
-                30.233
-              ],
-              [
-                -82.466,
-                29.733
-              ],
-              [
-                -82.466,
-                31.233
-              ],
-              [
-                -83.466,
-                31.233
-              ],
-              [
-                -83.466,
-                31.733
-              ],
-              [
-                -85.466,
-                33.233
-              ],
-              [
-                -85.466,
-                34.233
-              ],
-              [
-                -86.966,
-                34.233
-              ],
-              [
-                -86.966,
-                35.733
-              ],
-              [
-                -87.966,
-                35.733
-              ],
-              [
-                -87.966,
-                36.233
-              ],
-              [
-                -88.966,
-                36.733
-              ],
-              [
-                -88.966,
-                37.733
-              ],
-              [
-                -89.966,
-                37.733
-              ],
-              [
-                -89.966,
-                35.733
-              ]
-            ]
-          ]
-        ]
-      },
-      {
-        "id": "B667418893_roof_3",
-        "height_abs_m": 171.97,
-        "rise_m": 1.41,
-        "geometry": [
-          [
-            [
-              [
-                -99.466,
-                29.733
-              ],
-              [
-                -99.466,
-                28.733
-              ],
-              [
-                -92.466,
-                28.233
-              ],
-              [
-                -92.466,
-                27.733
-              ],
-              [
-                -89.966,
-                27.733
-              ],
-              [
-                -89.966,
-                27.233
-              ],
-              [
-                -87.466,
-                27.233
-              ],
-              [
-                -87.466,
-                26.733
-              ],
-              [
-                -84.966,
-                26.733
-              ],
-              [
-                -84.966,
-                27.233
-              ],
-              [
-                -84.466,
-                27.233
-              ],
-              [
-                -84.966,
-                28.733
-              ],
-              [
-                -86.966,
-                28.733
-              ],
-              [
-                -86.966,
-                29.233
-              ],
-              [
-                -88.966,
-                29.233
-              ],
-              [
-                -88.966,
-                29.733
-              ],
-              [
-                -91.466,
-                29.733
-              ],
-              [
-                -91.466,
-                30.233
-              ]
-            ]
-          ]
-        ]
-      }
-    ],
+    "roof_patches": [],
     "geometry": [
       [
         [
@@ -4471,6 +4321,7 @@
       45.969
     ],
     "inside_playable": true,
+    "open_canopy": true,
     "area_m2": 1034.5
   },
   {
@@ -5237,7 +5088,10 @@
       51.142
     ],
     "inside_playable": true,
-    "area_m2": 3441.49
+    "open_canopy": false,
+    "area_m2": 3441.49,
+    "facade": "red brick / white-grey frames / dark plinth",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B62292809",
@@ -5279,7 +5133,10 @@
       -138.058
     ],
     "inside_playable": false,
-    "area_m2": 77.41
+    "open_canopy": false,
+    "area_m2": 77.41,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B62293691",
@@ -5397,7 +5254,10 @@
       -116.887
     ],
     "inside_playable": true,
-    "area_m2": 454.58
+    "open_canopy": false,
+    "area_m2": 454.58,
+    "facade": "red brick / white-grey frames / dark plinth",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B98435664",
@@ -5539,7 +5399,10 @@
       -47.851
     ],
     "inside_playable": false,
-    "area_m2": 644.49
+    "open_canopy": false,
+    "area_m2": 644.49,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B62305918",
@@ -5597,7 +5460,10 @@
       20.949
     ],
     "inside_playable": false,
-    "area_m2": 304.98
+    "open_canopy": false,
+    "area_m2": 304.98,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B96855075",
@@ -5791,7 +5657,10 @@
       80.409
     ],
     "inside_playable": false,
-    "area_m2": 645.39
+    "open_canopy": false,
+    "area_m2": 645.39,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B96855062",
@@ -5901,7 +5770,10 @@
       120.532
     ],
     "inside_playable": false,
-    "area_m2": 518.21
+    "open_canopy": false,
+    "area_m2": 518.21,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B62958014",
@@ -5967,7 +5839,10 @@
       136.479
     ],
     "inside_playable": false,
-    "area_m2": 47.98
+    "open_canopy": false,
+    "area_m2": 47.98,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   },
   {
     "id": "B62292814",
@@ -6077,6 +5952,9 @@
       130.971
     ],
     "inside_playable": false,
-    "area_m2": 209.36
+    "open_canopy": false,
+    "area_m2": 209.36,
+    "facade": "concrete / render, provisional",
+    "facade_status": "procedural reference-based; patchable by address"
   }
 ]

@@ -56,7 +56,7 @@ for q,at in official:
   if gap.area>4:builds.append((gap,{},str(at['OBJECTID']),'GRPK'))
 # arrays per object; triangles indexed with material index in each mesh.
 meshes=[]
-COL={'ground':'#a7b295','side':'#687768','road':'#6d7172','parking':'#9b9e94','wall':'#ded8c9','roof':'#969590','roofpart':'#b8b8b0','bridge':'#999e9c','rail':'#d7d4ca','tunnel':'#a8a39a','tunnelWall':'#aaa79e','tunnelCeil':'#9a9896','stairs':'#b8b2a3'}
+COL={'ground':'#726c55','side':'#625c4e','road':'#545652','parking':'#5d605c','wall':'#ded8c9','roof':'#969590','roofpart':'#b8b8b0','bridge':'#999e9c','rail':'#d7d4ca','tunnel':'#777872','tunnelWall':'#a16142','tunnelCeil':'#b7b7ad','stairs':'#777a74'}
 def mesh(name,cat,verts,inds,group=None):
  if not inds:return
  meshes.append({'name':name,'cat':cat,'group':group,'color':COL[cat],'p':base64.b64encode(np.array(verts,np.float32).tobytes()).decode(),'i':base64.b64encode(np.array(inds,np.uint32).tobytes()).decode()})
@@ -145,24 +145,38 @@ road_union=unary_union(roads).difference(holes)
 def drape(name,cat,q,offset):
  vs=[];idx=[];ff=lambda x,y:height(x,y)+offset
  if q.is_empty:return
- minx,miny,maxx,maxy=q.bounds;step=3
- for x in np.arange(minx,maxx,step):
-  for y in np.arange(miny,maxy,step):
-   cell=q.intersection(box(x,y,x+step,y+step))
-   for p in polys(cell):
-    if p.area<.015:continue
-    pts,ii=triangulate(p);off=len(vs)//3
-    for xx,yy in pts:vs.extend([xx-cx,ff(xx,yy),cy-yy])
-    idx.extend([off+k for k in ii])
+ minx,miny,maxx,maxy=q.bounds
+ i0=max(0,int(np.searchsorted(xs,minx,side='right')-1));i1=min(Nx,int(np.searchsorted(xs,maxx,side='left')+1))
+ j0=max(0,int(np.searchsorted(ys,miny,side='right')-1));j1=min(Ny,int(np.searchsorted(ys,maxy,side='left')+1))
+ for i in range(i0,i1):
+  x=xs[i];X1=xs[i+1]
+  for j in range(j0,j1):
+   y=ys[j];Y1=ys[j+1]
+   cell=box(x,y,X1,Y1)
+   if not q.intersects(cell):continue
+   for tri,htri in [(Polygon([(x,y),(X1,y),(x,Y1)]),(hs[j,i],hs[j,i+1],hs[j+1,i])),(Polygon([(X1,Y1),(x,Y1),(X1,y)]),(hs[j+1,i+1],hs[j+1,i],hs[j,i+1]))]:
+    cp=q.intersection(tri)
+    if cp.is_empty:continue
+    for p0 in polys(cp):
+     if p0.area<.004:continue
+     pts,ii=triangulate(p0);off=len(vs)//3
+     for xx,yy in pts:
+      if tri.exterior.coords[0]==(x,y):u=(xx-x)/(X1-x);vv=(yy-y)/(Y1-y)
+      else:u=(X1-xx)/(X1-x);vv=(Y1-yy)/(Y1-y)
+      hz=htri[0]+u*(htri[1]-htri[0])+vv*(htri[2]-htri[0])+offset
+      vs.extend([xx-cx,hz,cy-yy])
+     idx.extend([off+k for k in ii])
  mesh(name,cat,vs,idx)
-drape('Street network','road',road_union,.075)
 parking=[]
 for w in osm['ways']:
  t=w['tags'];xy=w['xy']
  if len(xy)>3 and xy[0]==xy[-1] and t.get('amenity')=='parking' and t.get('parking')!='underground':
   q=make_valid(Polygon(xy)).intersection(B).difference(holes)
   if q.area>2:parking.append(q)
-if parking:drape('Parking surfaces','parking',unary_union(parking).difference(road_union),.05)
+parking_union=unary_union(parking)
+road_union=road_union.difference(parking_union)
+drape('Street network','road',road_union,.085)
+if parking:drape('Parking surfaces','parking',parking_union,.075)
 # Bridge separate elevated deck and rails. Approach elevation uses DTM / deck at the edge.
 prism('Šeškinės viadukas',deck,lambda x,y:deckh(x,y)-.65,deckh,'bridge','bridge','road')
 a,b=bridge.coords[0],bridge.coords[-1];unit=np.array(b)-np.array(a);unit/=np.linalg.norm(unit);n=np.array([-unit[1],unit[0]])
@@ -246,22 +260,29 @@ for p,t,id,src in builds:
      patches.append((patch,top))
   if h0<base+1.8:h0=base+2.5;quality='low'
   uid='B'+id+('_'+str(pi+1) if pi else '')
-  prism(uid,shape,lambda x,y:min(height(x,y)-.3,h0-.3),flat(h0),uid)
+  
+  if uid!='B667418893':prism(uid,shape,lambda x,y:min(height(x,y)-.3,h0-.3),flat(h0),uid)
   roofout=[]
-  for k,(patch,top) in enumerate(patches):
+  for k,(patch,top) in enumerate(patches if uid!='B667418893' else []):
    prism(uid+'_roof_'+str(k+1),patch,flat(h0),flat(top),uid,'wall','roofpart');roofout.append({'id':uid+'_roof_'+str(k+1),'height_abs_m':round(top+BASE,2),'rise_m':round(top-h0,2),'geometry':[coords(q) for q in polys(patch)]})
   buildingsolid=[coords(shape)];collisions.extend(buildingsolid)
-  records.append({'id':uid,'address':address or 'Adresas tikslinamas','source':src,'osm_id':id if 'OSM' in src else None,'name':t.get('name',''),'year':match[1].get('statybos_metai') if over>p.area*.4 else None,'levels_osm':t.get('building:levels'),'height_m':round(h0-base,2),'roof_abs_m':round(h0+BASE,2),'ground_abs_m':round(base+BASE,2),'roof_quality':quality,'roof_patches':roofout,'geometry':buildingsolid,'center':local(rp.coords[0]),'inside_playable':shape.intersection(P).area>1,'area_m2':round(shape.area,2)})
+  records.append({'id':uid,'address':address or 'Adresas tikslinamas','source':src,'osm_id':id if 'OSM' in src else None,'name':t.get('name',''),'year':match[1].get('statybos_metai') if over>p.area*.4 else None,'levels_osm':t.get('building:levels'),'height_m':round(h0-base,2),'roof_abs_m':round(h0+BASE,2),'ground_abs_m':round(base+BASE,2),'roof_quality':quality,'roof_patches':roofout,'geometry':buildingsolid,'center':local(rp.coords[0]),'inside_playable':shape.intersection(P).area>1,'open_canopy':uid=='B667418893','area_m2':round(shape.area,2)})
+detail_env=globals().copy()
+exec(compile(open('detail_model.py').read(),'detail_model.py','exec'),detail_env)
+for key in ('detail_meta','obstacles','ramp_meta','textures','texture_specs','mesh_uv'):globals()[key]=detail_env[key]
 # Crop photo for optional ortho overlay; same boundary exactly.
 ortho=Image.open('source/ortho.png').convert('RGB');bounds=((bb[0]-579875)*4,(6065375-bb[3])*4,(bb[2]-579875)*4,(6065375-bb[1])*4)
 im=ortho.transform((1226,838),Image.Transform.EXTENT,bounds,Image.Resampling.BICUBIC);im.save('output/ortho_2024.jpg',quality=82)
 points=Z['point_sample'];points=points[(points[:,0]>=bb[0])&(points[:,0]<=bb[2])&(points[:,1]>=bb[1])&(points[:,1]<=bb[3])];points=np.column_stack([points[:,0]-cx,points[:,2]-BASE,cy-points[:,1]]).astype(np.float32)
 # Use playable geometry incl holes, not arbitrary bounding rectangle.
 records.sort(key=lambda r:r['address'])
-meta={'name':'de_centriukas v0.1','bounds_lks94':bb,'width_m':W,'height_m':H,'origin_lks94':[cx,cy],'vertical_datum_base_m':BASE,'playable':[coords(q) for q in polys(P)],'buildings':records,'roads':roadprops,'tunnel':{'centerline':[local(q) for q in tunnel.coords],'shape':[coords(q) for q in polys(tun_shape)],'walkable':[coords(q) for q in polys(tunall)],'floor':round(floor,3),'ceiling':round(ceil,3),'stairs':stairdata,'source':'OSM centreline and steps; dimensions and floor provisional'},'bridge':{'poly':[coords(q) for q in polys(deck)],'a':local(bridge.coords[0]),'b':local(bridge.coords[-1]),'hA':deckA,'hB':deckB,'source':'OSM bridge centreline with GRPK approach endpoints, LiDAR DSM deck, assumed width'},'ground_grid':{'nx':Nx+1,'ny':Ny+1,'p':base64.b64encode(hs.astype(np.float32).tobytes()).decode()},'points':len(points),'sources':['GRPK official building/road geometries','OpenStreetMap contributors (ODbL): address/footprints, underpass, bridge','Vilnius 2024 orthophoto','Vilnius LiDAR four LAS tiles'],'building_count':len(records),'roof_parts':sum(len(r['roof_patches']) for r in records)}
+meta={'name':'de_centriukas v0.1','bounds_lks94':bb,'width_m':W,'height_m':H,'origin_lks94':[cx,cy],'vertical_datum_base_m':BASE,'playable':[coords(q) for q in polys(P)],'buildings':records,'roads':roadprops,'tunnel':{'centerline':[local(q) for q in tunnel.coords],'shape':[coords(q) for q in polys(tun_shape)],'walkable':[coords(q) for q in polys(tunall)],'floor':round(floor,3),'ceiling':round(ceil,3),'stairs':stairdata,'source':'OSM centreline and steps; dimensions and floor provisional'},'bridge':{'poly':[coords(q) for q in polys(deck)],'a':local(bridge.coords[0]),'b':local(bridge.coords[-1]),'hA':deckA,'hB':deckB,'source':'OSM bridge centreline with GRPK approach endpoints, LiDAR DSM deck, assumed width'},'ground_grid':{'nx':Nx+1,'ny':Ny+1,'p':base64.b64encode(hs.astype(np.float32).tobytes()).decode()},'points':len(points),'sources':['GRPK official building/road geometries','OpenStreetMap contributors (ODbL): address/footprints, underpass, bridge','Vilnius 2024 orthophoto','Vilnius LiDAR four LAS tiles'],'details':detail_meta,'obstacles':obstacles,'ramp':ramp_meta,'revision':'V01 · December wet winter','building_count':len(records),'roof_parts':sum(len(r['roof_patches']) for r in records)}
 json.dump({k:v for k,v in meta.items() if k!='ground_grid'},open('output/map_metadata.json','w'),ensure_ascii=False,indent=2)
 json.dump(records,open('output/buildings_by_address.json','w'),ensure_ascii=False,indent=2)
-data={'meta':meta,'meshes':meshes,'pointData':base64.b64encode(points.tobytes()).decode(),'ortho':base64.b64encode(open('output/ortho_2024.jpg','rb').read()).decode()}
+for m0 in meshes:
+ if m0['cat'] in texture_specs:
+  pp=np.frombuffer(base64.b64decode(m0['p']),np.float32).reshape(-1,3);ii=np.frombuffer(base64.b64decode(m0['i']),np.uint32).reshape(-1,3);m0['uv']=base64.b64encode(mesh_uv(pp,ii,m0['cat']).tobytes()).decode()
+data={'meta':meta,'meshes':meshes,'pointData':base64.b64encode(points.tobytes()).decode(),'ortho':base64.b64encode(open('output/ortho_2024.jpg','rb').read()).decode(),'textures':textures,'textureSpecs':texture_specs}
 json.dump(data,open('output/viewer_data.json','w'),ensure_ascii=False,separators=(',',':'))
 # OBJ model, each building separately selectable, all objects include closed building shells.
 with open('output/de_centriukas_v01.obj','w') as f:
@@ -270,8 +291,9 @@ with open('output/de_centriukas_v01.obj','w') as f:
   f.write('o '+m['name'].replace(' ','_')+'\nusemtl '+m['cat']+'\n')
   pos=np.frombuffer(base64.b64decode(m['p']),np.float32).reshape(-1,3)
   inds=np.frombuffer(base64.b64decode(m['i']),np.uint32).reshape(-1,3)+n
-  np.savetxt(f,pos,fmt='v %.4f %.4f %.4f');np.savetxt(f,inds,fmt='f %d %d %d');n+=len(pos)
+  np.savetxt(f,pos,fmt='v %.4f %.4f %.4f');uv=mesh_uv(pos,inds-n,m['cat']);np.savetxt(f,uv,fmt='vt %.4f %.4f');np.savetxt(f,np.repeat(inds,2,axis=1),fmt='f %d/%d %d/%d %d/%d');n+=len(pos)
 with open('output/de_centriukas_v01.mtl','w') as f:
- for k,h in COL.items():f.write('newmtl '+k+'\nKd '+' '.join(str(int(h[i:i+2],16)/255) for i in (1,3,5))+'\n\n')
+ for k,h in COL.items():
+  f.write('newmtl '+k+'\nKd '+('1 1 1' if k in texture_specs else ' '.join(str(int(h[i:i+2],16)/255) for i in (1,3,5)))+'\n'+('map_Kd textures/'+k+'.jpg\n' if k in texture_specs else '')+'\n')
 print('Buildings',len(records),'roof patches',meta['roof_parts'],'mesh tris',sum(len(base64.b64decode(m['i']))//12 for m in meshes),'points',len(points),flush=True)
 for r in records:print(r['address'],r['id'],r['height_m'],len(r['roof_patches']),r['roof_quality'])
