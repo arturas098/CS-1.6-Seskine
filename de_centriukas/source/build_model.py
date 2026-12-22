@@ -1,0 +1,269 @@
+import os,json,math,base64,collections
+import numpy as np
+from shapely import make_valid,contains_xy
+from shapely.geometry import Polygon,Point,LineString,box
+from shapely.ops import unary_union,polygonize
+from scipy import ndimage as ndi
+import mapbox_earcut as ear
+from PIL import Image
+D=json.load(open('output/boundaries.json'));bb=D['red_bbox_lks94'];B=box(*bb);cx=(bb[0]+bb[2])/2;cy=(bb[1]+bb[3])/2;BASE=156;W=bb[2]-bb[0];H=bb[3]-bb[1]
+P=make_valid(Polygon(D['playable_polygon_lks94'])).intersection(B)
+Z=np.load('source/lidar_grid.npz');g=Z['ground'];dsm=Z['dsm'];x0,y0=float(Z['x0']),float(Z['y0'])
+def sample(a,x,y,step=1):
+ return ndi.map_coordinates(a,np.array([(np.asarray(y)-y0)/step,(np.asarray(x)-x0)/step]),order=1,mode='nearest')
+def height(x,y):return float(sample(g,[x],[y])[0])-BASE
+def local(p):return [round(p[0]-cx,3),round(cy-p[1],3)]
+def coords(p):return [ [local(q) for q in p.exterior.coords[:-1]], *[[local(q) for q in r.coords[:-1]] for r in p.interiors]]
+def polys(p):return [] if p.is_empty else [p] if p.geom_type=='Polygon' else [q for x in getattr(p,'geoms',[]) for q in polys(x)] if not p.is_empty else []
+def arcgeom(f):
+ p=Polygon()
+ for r in f.get('geometry',{}).get('rings',[]):p=p.symmetric_difference(make_valid(Polygon(r)))
+ return p
+osm=json.load(open('source/osm_lks.json'));ways={w['id']:w for w in osm['ways']}
+def addr(t):return (t.get('addr:street','')+' '+t.get('addr:housenumber','')).strip()
+admin=[(arcgeom(f),f['attributes']) for f in json.load(open('source/city_admin.json'))['features']]
+addresspoints=[(Point(n['xy']),addr(n['tags'])) for n in osm['nodes'] if addr(n['tags'])]
+osm_b=[]
+for w in osm['ways']:
+ t=w['tags'];xy=w['xy']
+ if len(xy)>3 and xy[0]==xy[-1] and t.get('building') and t['building']!='no':
+  p=make_valid(Polygon(xy))
+  if p.intersection(B).area>1:osm_b.append((p,t,w['id'],'OSM'))
+for r in osm['relations']:
+ t=r['tags']
+ if t.get('building'):
+  outer=[];inner=[]
+  for m in r['members']:
+   if m['type']=='way' and m['ref'] in ways:
+    xy=ways[m['ref']]['xy']
+    if len(xy)>1:(inner if m.get('role')=='inner' else outer).append(LineString(xy))
+  if outer:
+   p=unary_union(list(polygonize(outer))).difference(unary_union(list(polygonize(inner))))
+   if p.intersection(B).area>1:osm_b.append((p,t,r['id'],'OSM relation'))
+# Prefer official footprints where genuinely equivalent; OSM has address + newer objects and multi-level outline.
+official=[(arcgeom(f),f['attributes']) for f in json.load(open('source/grpk_buildings.json'))['features']]
+builds=[]
+for p,t,id,src in osm_b:
+ for q,at in official:
+  i=p.intersection(q).area
+  if i>0 and i/p.area>.80 and i/q.area>.80:
+   p=q;src='GRPK + OSM';break
+ builds.append((p,t,id,src))
+covered=unary_union([p for p,*_ in builds])
+for q,at in official:
+ if q.intersection(B).area>3 and q.intersection(covered).area<q.area*.35:
+  gap=q.difference(covered.buffer(.15))
+  if gap.area>4:builds.append((gap,{},str(at['OBJECTID']),'GRPK'))
+# arrays per object; triangles indexed with material index in each mesh.
+meshes=[]
+COL={'ground':'#a7b295','side':'#687768','road':'#6d7172','parking':'#9b9e94','wall':'#e0dbcc','roof':'#a4a39a','roofpart':'#b8b8b0','bridge':'#999e9c','rail':'#d7d4ca','tunnel':'#a8a39a','tunnelWall':'#aaa79e','tunnelCeil':'#9a9896','stairs':'#b8b2a3'}
+def mesh(name,cat,verts,inds,group=None):
+ if not inds:return
+ meshes.append({'name':name,'cat':cat,'group':group,'color':COL[cat],'p':base64.b64encode(np.array(verts,np.float32).tobytes()).decode(),'i':base64.b64encode(np.array(inds,np.uint32).tobytes()).decode()})
+def triangulate(p):
+ rings=[list(p.exterior.coords[:-1])]+[list(r.coords[:-1]) for r in p.interiors];pts=np.array([v for r in rings for v in r],dtype='float64');idx=ear.triangulate_float64(pts,np.cumsum([len(r) for r in rings],dtype=np.uint32));return pts,idx.tolist()
+def surf(name,cat,geom,fn,group=None):
+ vs=[];inds=[]
+ for p in polys(geom):
+  if p.area<.01:continue
+  pts,idx=triangulate(p);off=len(vs)//3
+  for x,y in pts:vs.extend([x-cx,fn(x,y),cy-y])
+  # earcut with world x/y results orientation Y upward since z=-y
+  inds.extend([off+i for i in idx])
+ mesh(name,cat,vs,inds,group)
+def walls(name,cat,geom,lo,hi,group=None,omit=None):
+ vs=[];ix=[]
+ for p in polys(geom):
+  for r in [p.exterior,*p.interiors]:
+   for a,b in zip(r.coords[:-1],r.coords[1:]):
+    if omit and omit(a,b):continue
+    o=len(vs)//3
+    for (x,y),fn in [(a,lo),(b,lo),(b,hi),(a,hi)]:vs.extend([x-cx,fn(x,y),cy-y])
+    ix.extend([o,o+1,o+2,o,o+2,o+3])
+ mesh(name,cat,vs,ix,group)
+def flat(z):return lambda x,y:z
+def prism(name,shape,lo,hi,group=None,cat='wall',roof='roof'):
+ walls(name+' walls',cat,shape,lo,hi,group);surf(name+' roof',roof,shape,hi,group);surf(name+' bottom',cat,shape,lo,group)
+def path(w):return LineString(ways[str(w)]['xy'])
+tunnel=path(108318992); stair_ids=[108318993,945742625,340993388];stairs=[path(i) for i in stair_ids]; stair_w=4.2
+tun_shape=tunnel.buffer(2.15,cap_style=2).intersection(B)
+stair_shapes=[s.buffer(stair_w/2,cap_style=2).intersection(B) for s in stairs]
+holes=unary_union(stair_shapes)
+# Terrain 1.8m lattice, exact red crop; open all three stairs, clipped exactly.
+Nx=math.ceil(W/2);Ny=math.ceil(H/2);xs=np.linspace(bb[0],bb[2],Nx+1);ys=np.linspace(bb[1],bb[3],Ny+1);X,Y=np.meshgrid(xs,ys);hs=sample(g,X.ravel(),Y.ravel()).reshape(X.shape)-BASE
+# Bridge DTM may include deck returns: use interpolation from road grade outside deck.
+bridge=path(5783948); deck=bridge.buffer(11.9,cap_style=2).intersection(B)
+bridgepoints=np.array(bridge.coords);tt=np.linspace(0,1,25);bp=bridgepoints[0]+tt[:,None]*(bridgepoints[-1]-bridgepoints[0]);bh=sample(dsm,bp[:,0],bp[:,1],.5)-BASE
+deckA=float(np.median(bh[:5]));deckB=float(np.median(bh[-5:]))
+def deckh(x,y):
+ t=np.clip(bridge.project(Point(x,y))/bridge.length,0,1);return deckA*(1-t)+deckB*t
+print('Bridge top ABS',deckA+BASE,deckB+BASE,'ground samples',float(np.min(hs)+BASE),flush=True)
+# Bridge underlying ground: use nearest off-deck ground values along each longitudinal road cross section.
+mask=contains_xy(deck.buffer(1),X,Y); 
+if mask.any():
+ ii=ndi.distance_transform_edt(mask,return_distances=False,return_indices=True);nh=hs[tuple(ii[:,mask])];dh=np.array([deckh(x,y) for x,y in zip(X[mask],Y[mask])]);hs[mask]=np.minimum(hs[mask],np.minimum(nh,dh-4.9))
+# Use adjusted terrain for all surface elevation queries.
+def height(x,y):
+ return float(ndi.map_coordinates(hs,np.array([[(y-bb[1])/H*Ny],[(x-bb[0])/W*Nx]]),order=1,mode='nearest')[0])
+# Ground mesh shared grid and special hole intersections.
+v=np.stack([X-cx,hs,cy-Y],axis=-1).ravel().tolist();ix=[];extra=[];eidx=[]
+for j in range(Ny):
+ for i in range(Nx):
+  cell=box(xs[i],ys[j],xs[i+1],ys[j+1]); a=j*(Nx+1)+i;b=a+1;c=a+Nx+1;dd=c+1
+  if not cell.intersects(holes):ix += [a,b,c,b,dd,c]
+  else:
+   for q in polys(cell.difference(holes)):
+    pts,idx=triangulate(q);off=len(extra)//3
+    for x,y in pts:extra.extend([x-cx,height(x,y),cy-y])
+    eidx.extend([off+k for k in idx])
+mesh('DTM 2 m','ground',v,ix);mesh('DTM staircase cuts','ground',extra,eidx)
+walls('Cropped terrain sides','side',B,flat(-1),height)
+# Roads exact GRPK lines and widths, supplemented with OSM service roads and parking.
+roads=[];roadprops=[]
+for f in json.load(open('source/grpk_roads.json'))['features']:
+ a=f['attributes'];width=float(a.get('JPLOTIS') or a.get('PLOTIS') or 4)
+ if a.get('LYGMUO')==1 or a.get('TIPAS')==13:continue
+ for pp in f['geometry']['paths']:
+  l=LineString(pp);q=l.buffer(width/2,cap_style=2,join_style=2).intersection(B)
+  if q.area>0:roads.append(q);roadprops.append({'name':a.get('VARDAS') or 'Vidinė gatvė','width_m':width,'geometry':[coords(p) for p in polys(q)],'source':'GRPK'})
+for w in osm['ways']:
+ t=w['tags'];xy=w['xy']
+ if len(xy)>1 and t.get('highway') in ('service','residential','living_street','unclassified') and not t.get('bridge') and not t.get('tunnel'):
+  l=LineString(xy);wd=4.5 if t.get('service')=='parking_aisle' else 5.2
+  q=l.buffer(wd/2,cap_style=2).intersection(B); 
+  if q.area>0:roads.append(q)
+road_union=unary_union(roads).difference(holes)
+# Drape road triangles at terrain grid scale, avoiding long triangles bridging terrain.
+def drape(name,cat,q,offset):
+ vs=[];idx=[];ff=lambda x,y:height(x,y)+offset
+ if q.is_empty:return
+ minx,miny,maxx,maxy=q.bounds;step=3
+ for x in np.arange(minx,maxx,step):
+  for y in np.arange(miny,maxy,step):
+   cell=q.intersection(box(x,y,x+step,y+step))
+   for p in polys(cell):
+    if p.area<.015:continue
+    pts,ii=triangulate(p);off=len(vs)//3
+    for xx,yy in pts:vs.extend([xx-cx,ff(xx,yy),cy-yy])
+    idx.extend([off+k for k in ii])
+ mesh(name,cat,vs,idx)
+drape('Street network','road',road_union,.075)
+parking=[]
+for w in osm['ways']:
+ t=w['tags'];xy=w['xy']
+ if len(xy)>3 and xy[0]==xy[-1] and t.get('amenity')=='parking' and t.get('parking')!='underground':
+  q=make_valid(Polygon(xy)).intersection(B).difference(holes)
+  if q.area>2:parking.append(q)
+if parking:drape('Parking surfaces','parking',unary_union(parking).difference(road_union),.05)
+# Bridge separate elevated deck and rails. Approach elevation uses DTM / deck at the edge.
+prism('Šeškinės viadukas',deck,lambda x,y:deckh(x,y)-.65,deckh,'bridge','bridge','road')
+a,b=bridge.coords[0],bridge.coords[-1];unit=np.array(b)-np.array(a);unit/=np.linalg.norm(unit);n=np.array([-unit[1],unit[0]])
+for sign in [-1,1]:
+ l=LineString([np.array(a)+n*11.4*sign,np.array(b)+n*11.4*sign]);rail=l.buffer(.17,cap_style=2).intersection(B)
+ prism('Viaduko atitvaras',rail,deckh,lambda x,y:deckh(x,y)+1.05,'bridge','rail','rail')
+# Underpass floor 3.2m below entrance elevations, inferred; floor/stair network exact OSM alignment.
+ends=np.array([s.coords[0] for s in stairs]+[s.coords[-1] for s in stairs]); 
+junctions=list(tunnel.coords)
+stdefs=[];entry_heights=[]
+for s,sh in zip(stairs,stair_shapes):
+ a,b=s.coords[0],s.coords[-1]; 
+ if tunnel.distance(Point(a))<tunnel.distance(Point(b)):a,b=b,a
+ entry_heights.append(height(*a));stdefs.append((a,b,sh))
+floor=float(min(entry_heights)-3.15);ceil=floor+2.55
+print('stairs',entry_heights,'floor ABS',floor+BASE,flush=True)
+# joint corridor shape includes bottom stair landings; walls omit opening cross sections at stair termini.
+# floor corridor + stairs with collision as a single union.
+tunall=unary_union([tun_shape,*stair_shapes]).buffer(.015).intersection(B)
+surf('Požeminės perėjos grindys','tunnel',tun_shape,flat(floor),'tunnel')
+surf('Požeminės perėjos lubos','tunnelCeil',tun_shape,flat(ceil),'tunnel')
+# only long walls of tunnel, leave both ends open.
+for side in [-1,1]:
+ ln=tunnel.parallel_offset(2.15*side if side>0 else 2.15,'left' if side>0 else 'right')
+ for l in ([ln] if ln.geom_type=='LineString' else ln.geoms):
+  q=l.buffer(.14,cap_style=2);prism('Požeminės perėjos sienos',q,flat(floor),flat(ceil),'tunnel','tunnelWall','tunnelWall')
+stairdata=[]
+for i,(a,b,sh) in enumerate(stdefs):
+ line=LineString([a,b]);length=line.length;top=height(*a)
+ def sf(x,y):return top+(floor-top)*np.clip(line.project(Point(x,y))/length,0,1)
+ nsteps=31 if i<2 else 18;uv=(np.array(b)-np.array(a))/length;nn=np.array([-uv[1],uv[0]])
+ for step in range(nsteps):
+  p=np.array(a)+uv*length*step/nsteps;q=np.array(a)+uv*length*(step+1)/nsteps
+  shape=Polygon([p+nn*2.1,q+nn*2.1,q-nn*2.1,p-nn*2.1]).intersection(B);z=top+(floor-top)*(step+1)/nsteps
+  surf('Laiptų pakopa','stairs',shape,flat(z),'tunnel')
+  if step<nsteps-1:
+   # riser attached to next tread edge
+   wall=LineString([q+nn*2.1,q-nn*2.1]).buffer(.018,cap_style=2).intersection(B)
+   prism('Laiptų pakopos briauna',wall,flat(z-(top-floor)/nsteps),flat(z),'tunnel','stairs','stairs')
+ for sign in [-1,1]:
+  side=LineString([np.array(a)+nn*2.12*sign,np.array(b)+nn*2.12*sign]).buffer(.16,cap_style=2).intersection(B)
+  prism('Laiptų atraminė siena',side,sf,lambda x,y:max(height(x,y),sf(x,y)+.3),'tunnel','tunnelWall','rail')
+ stairdata.append({'a':local(a),'b':local(b),'top':round(top,3),'floor':round(floor,3),'poly':[coords(p) for p in polys(sh)]})
+# Roof height extraction: surface cells within eroded footprint; robust percentile and coherent elevated patches.
+records=[];collisions=[]
+def roof_cells(p):
+ q=p.buffer(-.85)
+ if q.is_empty:q=p.buffer(-.2)
+ if q.is_empty:q=p
+ x,y,Xx,Yy=q.bounds;i0=max(0,math.floor((x-x0)*2));j0=max(0,math.floor((y-y0)*2));i1=min(dsm.shape[1],math.ceil((Xx-x0)*2)+1);j1=min(dsm.shape[0],math.ceil((Yy-y0)*2)+1)
+ if i1<=i0 or j1<=j0:return None
+ X,Y=np.meshgrid(x0+np.arange(i0,i1)*.5,y0+np.arange(j0,j1)*.5);z=dsm[j0:j1,i0:i1]-BASE;inside=contains_xy(q,X,Y)
+ return X,Y,z,inside
+for p,t,id,src in builds:
+ cut=p.intersection(B)
+ if cut.area<1:continue
+ for pi,shape in enumerate(polys(cut)):
+  if shape.area<1:continue
+  address=addr(t);match=max(admin,key=lambda item:item[0].intersection(p).area,default=(Polygon(),{}));over=match[0].intersection(p).area
+  if over>p.area*.4:address=match[1].get('adresas') or address
+  if not address:
+   aa=[a for point,a in addresspoints if p.buffer(1).contains(point)]
+   if aa:address=collections.Counter(aa).most_common(1)[0][0]
+  r=p.intersection(box(x0,y0,x0+(dsm.shape[1]-1)*.5,y0+(dsm.shape[0]-1)*.5))
+  rp=shape.representative_point();base=height(rp.x,rp.y);cells=roof_cells(r)
+  h0=base+3;quality='low';patches=[]
+  if cells:
+   X,Y,z,inside=cells;vals=z[inside];valid=vals[np.isfinite(vals)&(vals>base+1.1)]
+   if len(valid)>6:
+    h0=float(np.quantile(valid,.25));quality='LiDAR' if len(valid)>=30 else 'low'
+    # Flat clusters above base. Erode then recover to reject isolated tall vegetation.
+    m=inside&(z>h0+1.25);m=ndi.binary_opening(m,structure=np.ones((2,2)));lab,n=ndi.label(m)
+    for k in range(1,n+1):
+     mk=lab==k
+     if mk.sum()<12:continue
+     zz=z[mk];top=float(np.median(zz));spread=float(np.quantile(zz,.85)-np.quantile(zz,.15))
+     if top<h0+1.15 or spread>3.5:continue
+     points=np.column_stack([X[mk],Y[mk]])
+     patch=unary_union([box(x-.25,y-.25,x+.25,y+.25) for x,y in points]).simplify(.35,preserve_topology=True).intersection(shape)
+     if patch.area<2.8 or patch.area>shape.area*.86:continue
+     patches.append((patch,top))
+  if h0<base+1.8:h0=base+2.5;quality='low'
+  uid='B'+id+('_'+str(pi+1) if pi else '')
+  prism(uid,shape,lambda x,y:min(height(x,y)-.3,h0-.3),flat(h0),uid)
+  roofout=[]
+  for k,(patch,top) in enumerate(patches):
+   prism(uid+'_roof_'+str(k+1),patch,flat(h0),flat(top),uid,'wall','roofpart');roofout.append({'id':uid+'_roof_'+str(k+1),'height_abs_m':round(top+BASE,2),'rise_m':round(top-h0,2),'geometry':[coords(q) for q in polys(patch)]})
+  buildingsolid=[coords(shape)];collisions.extend(buildingsolid)
+  records.append({'id':uid,'address':address or 'Adresas tikslinamas','source':src,'osm_id':id if 'OSM' in src else None,'name':t.get('name',''),'year':match[1].get('statybos_metai') if over>p.area*.4 else None,'levels_osm':t.get('building:levels'),'height_m':round(h0-base,2),'roof_abs_m':round(h0+BASE,2),'ground_abs_m':round(base+BASE,2),'roof_quality':quality,'roof_patches':roofout,'geometry':buildingsolid,'center':local(rp.coords[0]),'inside_playable':shape.intersection(P).area>1,'area_m2':round(shape.area,2)})
+# Crop photo for optional ortho overlay; same boundary exactly.
+ortho=Image.open('source/ortho.png').convert('RGB');bounds=((bb[0]-579875)*4,(6065375-bb[3])*4,(bb[2]-579875)*4,(6065375-bb[1])*4)
+im=ortho.transform((1226,838),Image.Transform.EXTENT,bounds,Image.Resampling.BICUBIC);im.save('output/ortho_2024.jpg',quality=82)
+points=Z['point_sample'];points=points[(points[:,0]>=bb[0])&(points[:,0]<=bb[2])&(points[:,1]>=bb[1])&(points[:,1]<=bb[3])];points=np.column_stack([points[:,0]-cx,points[:,2]-BASE,cy-points[:,1]]).astype(np.float32)
+# Use playable geometry incl holes, not arbitrary bounding rectangle.
+records.sort(key=lambda r:r['address'])
+meta={'name':'de_centriukas v0.1','bounds_lks94':bb,'width_m':W,'height_m':H,'origin_lks94':[cx,cy],'vertical_datum_base_m':BASE,'playable':[coords(q) for q in polys(P)],'buildings':records,'roads':roadprops,'tunnel':{'centerline':[local(q) for q in tunnel.coords],'shape':[coords(q) for q in polys(tun_shape)],'walkable':[coords(q) for q in polys(tunall)],'floor':round(floor,3),'ceiling':round(ceil,3),'stairs':stairdata,'source':'OSM centreline and steps; dimensions and floor provisional'},'bridge':{'poly':[coords(q) for q in polys(deck)],'a':local(bridge.coords[0]),'b':local(bridge.coords[-1]),'hA':deckA,'hB':deckB,'source':'OSM bridge centreline, LiDAR DSM deck, assumed width'},'ground_grid':{'nx':Nx+1,'ny':Ny+1,'p':base64.b64encode(hs.astype(np.float32).tobytes()).decode()},'points':len(points),'sources':['GRPK official building/road geometries','OpenStreetMap contributors (ODbL): address/footprints, underpass, bridge','Vilnius 2024 orthophoto','Vilnius LiDAR four LAS tiles'],'building_count':len(records),'roof_parts':sum(len(r['roof_patches']) for r in records)}
+json.dump({k:v for k,v in meta.items() if k!='ground_grid'},open('output/map_metadata.json','w'),ensure_ascii=False,indent=2)
+json.dump(records,open('output/buildings_by_address.json','w'),ensure_ascii=False,indent=2)
+data={'meta':meta,'meshes':meshes,'pointData':base64.b64encode(points.tobytes()).decode(),'ortho':base64.b64encode(open('output/ortho_2024.jpg','rb').read()).decode()}
+json.dump(data,open('output/viewer_data.json','w'),ensure_ascii=False,separators=(',',':'))
+# OBJ model, each building separately selectable, all objects include closed building shells.
+with open('output/de_centriukas_v01.obj','w') as f:
+ f.write('# EPSG:3346 local X east, Y elevation -156m, Z south\nmtllib de_centriukas_v01.mtl\n');n=1
+ for m in meshes:
+  f.write('o '+m['name'].replace(' ','_')+'\nusemtl '+m['cat']+'\n')
+  pos=np.frombuffer(base64.b64decode(m['p']),np.float32).reshape(-1,3)
+  inds=np.frombuffer(base64.b64decode(m['i']),np.uint32).reshape(-1,3)+n
+  np.savetxt(f,pos,fmt='v %.4f %.4f %.4f');np.savetxt(f,inds,fmt='f %d %d %d');n+=len(pos)
+with open('output/de_centriukas_v01.mtl','w') as f:
+ for k,h in COL.items():f.write('newmtl '+k+'\nKd '+' '.join(str(int(h[i:i+2],16)/255) for i in (1,3,5))+'\n\n')
+print('Buildings',len(records),'roof patches',meta['roof_parts'],'mesh tris',sum(len(base64.b64decode(m['i']))//12 for m in meshes),'points',len(points),flush=True)
+for r in records:print(r['address'],r['id'],r['height_m'],len(r['roof_patches']),r['roof_quality'])
