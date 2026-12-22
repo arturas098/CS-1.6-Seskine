@@ -8,9 +8,15 @@
 
 [Žaidimo ZIP](cs16/de_centriukas_V01_CS16.zip) · [Hammer MAP ir WAD](cs16/de_centriukas_V01_Hammer.zip)
 
-Perkelk žaidimo archyvo aplanko `cstrike/maps` turinį į žaidimo `cstrike/maps`. Konsolėje įvesk `map de_centriukas`. BSP turi visas 255 žemėlapio tekstūras. V01 dangaus pataisa įterpta į BSP. Debesuotam fonui papildomų failų nereikia. Žaidime yra 16 + 16 starto vietų ir dvi bandomosios A ir B zonos.
+Perkelk žaidimo archyvo aplanko `cstrike/maps` turinį į žaidimo `cstrike/maps`. Konsolėje įvesk `map de_centriukas`. BSP turi visas 283 žemėlapio tekstūras. V01 dangaus pataisa įterpta į BSP. Debesuotam fonui papildomų failų nereikia. Žaidime yra 16 + 16 starto vietų ir dvi bandomosios A ir B zonos.
 
-Tai pirmasis žaidžiamas V01 variantas. „GoldSrc“ leidime sumažinti horizontalūs atstumai, supaprastinti fasadai, reljefas ir transportas. Architektūrinė lifto ir stogo apžvalga išlieka HTML peržiūroje. BSP patikrintas „Xash3D-FWGS“ bandomajame serveryje. Originaliame „Steam“ CS 1.6 kliente raundas dar neišbandytas.
+### Šeškinės g. 65 → IKI
+
+Nuo gėlių turgelio eik per Šeškinės gatvę link 65 namo. Sek baltomis rodyklėmis. Jei lifto nėra apačioje, mygtuku „Kviesti“ išsikviesk jį. Atsistok ant platformos, atsisuk į geltoną mygtuką ir spausk **E**. Viršuje pereik tilteliu ant stogo ir pasuk į dešinę. Įlipk į lyno platformą ir spausk **E** prie žalsvo mygtuko. Kelionė iki IKI trunka apie 6,3 s. Nulipk per 5 s, kol platforma dar nepradėjo grįžti. Į aikštelę nusileisi kopėčiomis.
+
+V01 turi visą 65 namo bokštą su skirtingų aukščių stogais ir du ties riba nupjautus monolitus (59 bei 79). Kad tilptų visas bokštas, jo centras perkeltas 160 žaidimo vienetų į rytus. Išorinis liftas ir lyno platforma sukurti žaidimui. Serverio papildinių nereikia. Žaidimo ZIP aplanke „Perziura“ yra trys iš BSP sugeneruoti vaizdai.
+
+„Xash3D-FWGS“ bandyme abi platformos nuvežė žaidėjo dydžio bandomuosius objektus abiem kryptimis. Patikrintos judėjimo trajektorijos, mygtukų pasiekiamumas ir kopėčios. Originaliame „Steam“ CS 1.6 kliente šio leidimo valdymas dar neišbandytas.
 
 ## Aikštė ir gatvių aplinka
 
