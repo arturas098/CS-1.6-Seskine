@@ -35,4 +35,6 @@
 
 - [Šeškinės centro vizija ir veiksmų planas](https://vilnius.lt/rest/assets/5efa7f11-e203-4366-a88a-31a2f5d8c3d9), p. 14–15 ir 24–25: fontanas, perėja, rampa. Street View naudotas kaip vizualinis orientyras, nuotraukų tekstūros neperkopijuotos.
 
-GitHub Pages: V01 / 2026-12-22 – IKI iškabos patikra.
+## V01 aikštės vizualo ir perėjos geometrijos pataisa
+- Pagal naudotojo panoramas: centrinės aikštės raudono bokšto siluetas, žema želdinių sala su akmens kraštu, suolai, spygliuočiai, šviesios trinkelės ir tamsesni intarpai. Aikštės pusės fasadai turi atskirus raudonų plytų, rausvo tinko, vitrinų, stogelių ir stilizuotų iškabų elementus. Medžiagos originalios, ne Street View vaizdų kopijos; detalės interpretuotos vizualiai.
+- Perėjos modelyje rekonstruotas vientisas sienų ir lubų apvalkalas, laiptų pakopų ir parapetų jungtys; vizualus DTM paviršius prie angų interpoliuotas, pradiniai LiDAR failai nepakeisti. Pakartotiniai elementai sujungti į mažiau atvaizdavimo objektų. Judėjimo žingsnis atsižvelgia į kadrų trukmę. Interjero matmenys apytiksliai, ne geodeziniai.

@@ -56,7 +56,7 @@ for q,at in official:
   if gap.area>4:builds.append((gap,{},str(at['OBJECTID']),'GRPK'))
 # arrays per object; triangles indexed with material index in each mesh.
 meshes=[]
-COL={'ground':'#726c55','side':'#625c4e','road':'#545652','parking':'#5d605c','wall':'#ded8c9','roof':'#969590','roofpart':'#b8b8b0','bridge':'#999e9c','rail':'#d7d4ca','tunnel':'#777872','tunnelWall':'#a16142','tunnelCeil':'#b7b7ad','portalConcrete':'#b5b1a7','portalCap':'#c3c0b7','stairs':'#777a74'}
+COL={'ground':'#726c55','side':'#625c4e','road':'#545652','parking':'#5d605c','wall':'#ded8c9','roof':'#969590','roofpart':'#b8b8b0','bridge':'#999e9c','rail':'#d7d4ca','tunnel':'#777872','tunnelWall':'#a16142','tunnelCeil':'#b7b7ad','portalConcrete':'#b5b1a7','portalCap':'#c3c0b7','stairs':'#777a74','stairRiser':'#77746e'}
 def mesh(name,cat,verts,inds,group=None):
  if not inds:return
  meshes.append({'name':name,'cat':cat,'group':group,'color':COL[cat],'p':base64.b64encode(np.array(verts,np.float32).tobytes()).decode(),'i':base64.b64encode(np.array(inds,np.uint32).tobytes()).decode()})
@@ -120,6 +120,24 @@ inner=LineString([bridge.interpolate(7),bridge.interpolate(bridge.length-7)]).bu
 mask=contains_xy(inner,X,Y); 
 if mask.any():
  ii=ndi.distance_transform_edt(mask,return_distances=False,return_indices=True);nh=hs[tuple(ii[:,mask])];dh=np.array([deckh(x,y) for x,y in zip(X[mask],Y[mask])]);hs[mask]=np.minimum(hs[mask],np.minimum(nh,dh-4.9))
+# Surface scans at the open stair shafts contain lower-ground returns. Fill only the
+# presentation mesh around those already-modelled shafts, preserving the original LiDAR data.
+well=unary_union([*stair_shapes,landings])
+sink=contains_xy(well.buffer(2.65),X,Y)
+if sink.any():
+ weight=(~sink).astype(float);blur=lambda a:ndi.gaussian_filter(a,2.4,mode='nearest')
+ expected=blur(hs*weight)/np.maximum(blur(weight),.001)
+ blend=np.clip(ndi.distance_transform_edt(sink)/1.8,0,1)
+ hs=np.where(sink,np.maximum(hs,hs+blend*np.maximum(expected-hs-.10,0)),hs)
+# Match the covered passage's existing ceiling to the surface skin instead of allowing
+# low scan returns at the portals to protrude through the interior mesh.
+top_samples=[]
+for st in stairs:
+ a,b=st.coords[0],st.coords[-1];a=b if tunnel.distance(Point(a))<tunnel.distance(Point(b)) else a
+ top_samples.append(float(ndi.map_coordinates(hs,np.array([[(a[1]-bb[1])/H*Ny],[(a[0]-bb[0])/W*Nx]]),order=1,mode='nearest')[0]))
+cover_min=min(top_samples)+.15
+covered=contains_xy(tun_shape.buffer(1.7).difference(well.buffer(.08)),X,Y)
+hs[covered]=np.maximum(hs[covered],cover_min)
 # Use adjusted terrain for all surface elevation queries.
 def height(x,y):
  return float(ndi.map_coordinates(hs,np.array([[(y-bb[1])/H*Ny],[(x-bb[0])/W*Nx]]),order=1,mode='nearest')[0])
@@ -203,46 +221,45 @@ for s,sh in zip(stairs,stair_shapes):
  entry_heights.append(height(*a));stdefs.append((a,b,sh))
 floor=float(min(entry_heights)-3.15);ceil=floor+3.05
 print('stairs',entry_heights,'floor ABS',floor+BASE,flush=True)
-# joint corridor shape includes bottom stair landings; walls omit opening cross sections at stair termini.
-# floor corridor + stairs with collision as a single union.
+# A continuous lined shell of the already modelled corridor and its open stair wells.
 tunall=unary_union([tun_shape,*stair_shapes,landings]).buffer(.015).intersection(B)
-# Floor and clear volume extend to the bottom landings, not across the stair entrances.
-landing_floor=landings.difference(tun_shape)
+stands=unary_union(stair_shapes)
+landing_floor=landings.difference(unary_union([tun_shape,stands]))
 surf('Perėjos aikštelės','tunnel',landing_floor,flat(floor),'tunnel')
-surf('Požeminės perėjos grindys','tunnel',tun_shape,flat(floor),'tunnel')
-surf('Požeminės perėjos lubos','tunnelCeil',tun_shape,flat(ceil),'tunnel')
-# only long walls of tunnel, leave both ends open.
-for side in [-1,1]:
- ln=tunnel.parallel_offset(2.15*side if side>0 else 2.15,'left' if side>0 else 'right')
- for l in ([ln] if ln.geom_type=='LineString' else ln.geoms):
-  q=l.buffer(.14,cap_style=2).difference(landings.buffer(.025)).difference(unary_union(stair_shapes).buffer(.015));prism('Požeminės perėjos sienos',q,flat(floor),flat(ceil),'tunnel','tunnelWall','tunnelWall')
-# Line exposed landing retaining edges without closing any of the connected stair mouths.
-edge=landings.boundary.buffer(.115,cap_style=2).difference(landings).difference(tun_shape.buffer(.16)).difference(unary_union(stair_shapes).buffer(.16))
-prism('Perėjos aikštelės apdaila',edge,flat(floor-.05),lambda x,y:max(ceil,height(x,y)+.12),'tunnel','tunnelWall','portalConcrete')
-stairdata=[]
+surf('Požeminės perėjos grindys','tunnel',tun_shape.difference(stands),flat(floor),'tunnel')
+# Solid roof slab, with matching wall faces; no exposed floating ceiling sheet.
+prism('Perėjos lubų plokštė',tun_shape.buffer(.20,cap_style=2).intersection(B),flat(ceil),flat(ceil+.24),'tunnel','tunnelCeil','portalConcrete')
+stairdata=[];mouths=[]
 for i,(a,b,sh) in enumerate(stdefs):
  line=LineString([a,b]);length=line.length;top=height(*a)
- def sf(x,y):return top+(floor-top)*np.clip(line.project(Point(x,y))/length,0,1)
  nsteps=31 if i<2 else 18;uv=(np.array(b)-np.array(a))/length;nn=np.array([-uv[1],uv[0]])
+ mouths.append(LineString([np.array(a)+nn*2.18,np.array(a)-nn*2.18]).buffer(.27,cap_style=2))
  for step in range(nsteps):
   p=np.array(a)+uv*length*step/nsteps;q=np.array(a)+uv*length*(step+1)/nsteps
   shape=Polygon([p+nn*2.1,q+nn*2.1,q-nn*2.1,p-nn*2.1]).intersection(B);z=top+(floor-top)*(step+1)/nsteps
   surf('Laiptų pakopa','stairs',shape,flat(z),'tunnel')
-  if step<nsteps-1:
-   # riser attached to next tread edge
-   wall=LineString([q+nn*2.1,q-nn*2.1]).buffer(.018,cap_style=2).intersection(B)
-   prism('Laiptų pakopos briauna',wall,flat(z-(top-floor)/nsteps),flat(z),'tunnel','stairs','stairs')
- for sign in [-1,1]:
-  side=LineString([np.array(a)+nn*2.12*sign,np.array(b)+nn*2.12*sign]).buffer(.16,cap_style=2).intersection(B)
-  side=side.difference(tun_shape.buffer(.045)).difference(landings.buffer(.08))
-  # Solid concrete coping above grade and salmon tiled retaining face, like the IKI portal.
-  def coping(x,y):return max(height(x,y)+.72,sf(x,y)+.92)
-  def seam(x,y):return max(sf(x,y)+.15,coping(x,y)-.86)
-  prism('Laiptų atraminė siena',side,sf,seam,'tunnel','tunnelWall','portalConcrete')
-  prism('Laiptų betoninis parapetas',side,seam,lambda x,y:coping(x,y)-.095,'tunnel','portalConcrete','portalConcrete')
-  cap=side.buffer(.046,join_style=2).difference(tun_shape.buffer(.075)).difference(landings.buffer(.09)).intersection(B)
-  prism('Laiptų parapeto kepurė',cap,lambda x,y:coping(x,y)-.095,coping,'tunnel','portalCap','portalCap')
- stairdata.append({'a':local(a),'b':local(b),'top':round(top,3),'floor':round(floor,3),'poly':[coords(p) for p in polys(sh)]})
+  # Riser at each descending edge, joined to the tread (no double-sided gaps).
+  wall=LineString([p+nn*2.1,p-nn*2.1]).buffer(.017,cap_style=2).intersection(B)
+  prism('Laiptų pakopos briauna',wall,flat(z),flat(z+(top-floor)/nsteps),'tunnel','stairRiser','stairs')
+ stairdata.append({'a':local(a),'b':local(b),'top':round(top,3),'floor':round(floor,3),'nsteps':nsteps,'poly':[coords(p) for p in polys(sh)]})
+def well_floor(x,y):
+ p=Point(x,y)
+ if landings.buffer(.025).contains(p):return floor-.02
+ s=min(stdefs,key=lambda s:LineString([s[0],s[1]]).distance(p))
+ line=LineString([s[0],s[1]])
+ return height(*s[0])+(floor-height(*s[0]))*np.clip(line.project(p)/line.length,0,1)-.14
+# Outer ring follows the UNION, not three independently overlapping strips.
+# At the ends, omit only the existing stair mouths. The ring is outside the walking surface.
+ring0=tunall.buffer(.25,join_style=2).difference(tunall).difference(unary_union(mouths)).intersection(B)
+covered_ring=ring0.intersection(tun_shape.buffer(.28,cap_style=2)).difference(well.buffer(.06))
+open_ring=ring0.difference(covered_ring)
+prism('Vientisos vidinės perėjos sienos',covered_ring,flat(floor-.045),flat(ceil+.01),'tunnel','tunnelWall','portalConcrete')
+def coping(x,y):return max(height(x,y)+.72,well_floor(x,y)+1.03)
+def seam(x,y):return max(well_floor(x,y)+.14,coping(x,y)-.86)
+prism('Vientisos laiptų ir aikštelių atraminės sienos',open_ring,well_floor,seam,'tunnel','tunnelWall','portalConcrete')
+prism('Vientisas laiptų parapetas',open_ring,seam,lambda x,y:coping(x,y)-.105,'tunnel','portalConcrete','portalConcrete')
+cap=open_ring.buffer(.036,join_style=2).difference(tunall.buffer(-.015)).difference(unary_union(mouths)).intersection(B)
+prism('Vientisa parapeto kepurė',cap,lambda x,y:coping(x,y)-.105,coping,'tunnel','portalCap','portalCap')
 # Full-width central staircase, inferred from terrain change and orthophoto.
 pla_top=height(*pla_hi);pla_bottom=height(*pla_lo);pla_rise=pla_top-pla_bottom
 pu=(pla_hi-pla_lo)/pla_line.length;pn=np.array([-pu[1],pu[0]])
@@ -315,12 +332,27 @@ im=ortho.transform((1226,838),Image.Transform.EXTENT,bounds,Image.Resampling.BIC
 points=Z['point_sample'];points=points[(points[:,0]>=bb[0])&(points[:,0]<=bb[2])&(points[:,1]>=bb[1])&(points[:,1]<=bb[3])];points=np.column_stack([points[:,0]-cx,points[:,2]-BASE,cy-points[:,1]]).astype(np.float32)
 # Use playable geometry incl holes, not arbitrary bounding rectangle.
 records.sort(key=lambda r:r['address'])
-meta={'name':'de_centriukas v0.1','bounds_lks94':bb,'width_m':W,'height_m':H,'origin_lks94':[cx,cy],'vertical_datum_base_m':BASE,'playable':[coords(q) for q in polys(P)],'buildings':records,'roads':roadprops,'tunnel':{'centerline':[local(q) for q in tunnel.coords],'shape':[coords(q) for q in polys(tun_shape)],'walkable':[coords(q) for q in polys(tunall)],'floor':round(floor,3),'ceiling':round(ceil,3),'stairs':stairdata,'landings':[coords(q) for q in polys(landings)],'source':'OSM centreline and steps; dimensions and floor provisional'},'bridge':{'poly':[coords(q) for q in polys(deck)],'a':local(bridge.coords[0]),'b':local(bridge.coords[-1]),'hA':deckA,'hB':deckB,'source':'OSM bridge centreline with GRPK approach endpoints, LiDAR DSM deck, assumed width'},'ground_grid':{'nx':Nx+1,'ny':Ny+1,'p':base64.b64encode(hs.astype(np.float32).tobytes()).decode()},'points':len(points),'sources':['GRPK official building/road geometries','OpenStreetMap contributors (ODbL): address/footprints, underpass, bridge','Vilnius 2024 orthophoto','Vilnius LiDAR four LAS tiles'],'details':detail_meta,'obstacles':obstacles,'ramp':ramp_meta,'plaza_steps':plaza_steps,'revision':'V01 · winter / monoliths and passage','building_count':len(records),'roof_parts':sum(len(r['roof_patches']) for r in records)}
+meta={'name':'de_centriukas v0.1','bounds_lks94':bb,'width_m':W,'height_m':H,'origin_lks94':[cx,cy],'vertical_datum_base_m':BASE,'playable':[coords(q) for q in polys(P)],'buildings':records,'roads':roadprops,'tunnel':{'centerline':[local(q) for q in tunnel.coords],'shape':[coords(q) for q in polys(tun_shape)],'walkable':[coords(q) for q in polys(tunall)],'floor':round(floor,3),'ceiling':round(ceil,3),'stairs':stairdata,'landings':[coords(q) for q in polys(landings)],'source':'OSM centreline and steps; dimensions and floor provisional'},'bridge':{'poly':[coords(q) for q in polys(deck)],'a':local(bridge.coords[0]),'b':local(bridge.coords[-1]),'hA':deckA,'hB':deckB,'source':'OSM bridge centreline with GRPK approach endpoints, LiDAR DSM deck, assumed width'},'ground_grid':{'nx':Nx+1,'ny':Ny+1,'p':base64.b64encode(hs.astype(np.float32).tobytes()).decode()},'points':len(points),'sources':['GRPK official building/road geometries','OpenStreetMap contributors (ODbL): address/footprints, underpass, bridge','Vilnius 2024 orthophoto','Vilnius LiDAR four LAS tiles'],'details':detail_meta,'obstacles':obstacles,'ramp':ramp_meta,'plaza_steps':plaza_steps,'revision':'V01 · plaza facade and passage visual corrections','building_count':len(records),'roof_parts':sum(len(r['roof_patches']) for r in records)}
 json.dump({k:v for k,v in meta.items() if k!='ground_grid'},open('output/map_metadata.json','w'),ensure_ascii=False,indent=2)
 json.dump(records,open('output/buildings_by_address.json','w'),ensure_ascii=False,indent=2)
 for m0 in meshes:
  if m0['cat'] in texture_specs and 'uv' not in m0:
   pp=np.frombuffer(base64.b64decode(m0['p']),np.float32).reshape(-1,3);ii=np.frombuffer(base64.b64decode(m0['i']),np.uint32).reshape(-1,3);m0['uv']=base64.b64encode(mesh_uv(pp,ii,m0['cat']).tobytes()).decode()
+# Batch repeated passage elements by material and part name. This keeps OBJ parts
+# identifiable while eliminating hundreds of separate stair draw calls in the viewer.
+bufs={};merged=[]
+for mo in meshes:
+ if mo['group']!='tunnel':merged.append(mo);continue
+ key=(mo['name'],mo['cat']);buf=bufs.get(key)
+ pp=np.frombuffer(base64.b64decode(mo['p']),np.float32).reshape(-1,3)
+ ii=np.frombuffer(base64.b64decode(mo['i']),np.uint32)
+ uv=np.frombuffer(base64.b64decode(mo['uv']),np.float32).reshape(-1,2) if 'uv' in mo else mesh_uv(pp,ii.reshape(-1,3),mo['cat'])
+ if buf is None:
+  buf=[dict(mo),[],[],[],0];bufs[key]=buf;merged.append(buf[0])
+ buf[1].append(pp);buf[2].append(ii+buf[4]);buf[3].append(uv);buf[4]+=len(pp)
+for mo,pp,ii,uv,_ in bufs.values():
+ mo.update(p=base64.b64encode(np.concatenate(pp).tobytes()).decode(),i=base64.b64encode(np.concatenate(ii).astype(np.uint32).tobytes()).decode(),uv=base64.b64encode(np.concatenate(uv).astype(np.float32).tobytes()).decode())
+meshes=merged
 data={'meta':meta,'meshes':meshes,'pointData':base64.b64encode(points.tobytes()).decode(),'ortho':base64.b64encode(open('output/ortho_2024.jpg','rb').read()).decode(),'textures':textures,'textureSpecs':texture_specs}
 json.dump(data,open('output/viewer_data.json','w'),ensure_ascii=False,separators=(',',':'))
 # OBJ model, each building separately selectable, all objects include closed building shells.

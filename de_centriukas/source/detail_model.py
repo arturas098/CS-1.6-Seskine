@@ -42,6 +42,18 @@ record_shapes={r['id']:recshape(r) for r in records}
 struct=unary_union([q for id,q in record_shapes.items() if id!='B667418893'])
 residential={'B228113225','B98435658','B228113228','B108409484','B98435664','B96855075','B96855062','B62958014'}
 COL.update({'maximaCladding':'#c5c1ae','maximaBrown':'#704e3e','maximaBlue':'#243b86','maximaRed':'#ad342d','panelWall':'#a09787','panelJoint':'#c6bfb0','panelBase':'#86482f','balconySlab':'#969082','balconyPattern':'#8c8170','balconyGlazing':'#778582','balconyDark':'#4c5653','balconyLight':'#b8bfba'})
+COL.update({'salmonRender':'#a85343','redAccent':'#833f36','warmStone':'#b8ab94','squarePaving':'#aaa193','squareBand':'#65676b','benchWood':'#a5a096','needleDark':'#364d3d','needleGreen':'#4c654d','needleLight':'#63765a','towerRed':'#a05040','towerRib':'#813c32','towerShadow':'#60352f','awningCanvas':'#b8a18e','shopBand':'#493b39','shopSignRed':'#9b3933','shopSignBlue':'#367788','shopSignBlack':'#282d2c','shopSignWhite':'#d7d4c9','manhole':'#786d59','leafLitter':'#716558'})
+sign_images={}
+def sign_face(center,along,outward,bottom,top,width,label,bg,fg,group):
+ # Independent original sign surface; face UV fixed to the sign, without repeating imagery.
+ key='sign_'+str(len(sign_images));COL[key]=bg
+ sign_images[key]=(label,bg,fg)
+ u=unit(np.array(along));n=unit(np.array(outward));right=np.array([-n[1],n[0]])
+ if np.dot(u,right)<0:u=-u
+ q=np.array(center)+n*.02
+ a=q-u*width/2;b=q+u*width/2
+ mesh('Decorative facade sign '+label,key,[*p3(a,bottom),*p3(b,bottom),*p3(b,top),*p3(a,top)],[0,1,2,0,2,3],group)
+ meshes[-1]['uv']=base64.b64encode(np.array([[0,0],[1,0],[1,1],[0,1]],np.float32).tobytes()).decode()
 oldcenter={'B107365607','B667418896','B228113227','B108319006','B29286504','B62293691'}
 glazed={'B62380614','B108352965','B107365618','B1382942590'}
 for m0 in meshes:
@@ -60,6 +72,16 @@ for r in records:
  elif id in residential:r['facade']='late Soviet precast concrete, panel joints, projecting enclosed balconies, mixed light and dark window frames; approximate reference-based arrangement'
  else:r['facade']='concrete / render, provisional'
  r['facade_status']='procedural reference-based; patchable by address'
+ court_scored=[]
+ for pp0 in polys(q):
+  for a1,b1 in zip(pp0.exterior.coords[:-1],pp0.exterior.coords[1:]):
+   a1,b1=np.array(a1),np.array(b1);L1=np.linalg.norm(b1-a1)
+   if L1<4:continue
+   nu=unit(b1-a1);no=np.array([-nu[1],nu[0]]);mi=(a1+b1)/2
+   if pp0.contains(Point(mi+no*.08)):no=-no
+   direction=np.dot(no,unit(px(560,388)-mi))
+   if direction>.28:court_scored.append((direction*min(22,L1),mi))
+ court_primary=max(court_scored,key=lambda a:a[0])[1] if court_scored else None
  levels=max(1,int(round(h/(3.1 if h>12 else 3.25))))
  if h>18 and r['levels_osm']:levels=min(levels,int(r['levels_osm']))
  for p in polys(q):
@@ -72,6 +94,54 @@ for r in records:
     # Red crop faces stay plain; no windows outside model.
     if not B.buffer(-.15).contains(Point((a+b)/2)):continue
     aa=a+n*.045;bb=b+n*.045
+    # A distinct courtyard facade pass instead of generic repeating windows.
+    squarefront=id in {'B107365607','B667418896','B228113227','B108319006'} and np.dot(n,unit(px(560,388)-(a+b)/2))>.28 and L>=4.0
+    if squarefront:
+     ax0=[u[0],0,-u[1]];fh=h/max(1,levels)
+     render=id=='B107365607';material='salmonRender' if render else 'brick'
+     panel(aa,bb,max(base-.45,min(height(*a),height(*b))-.15),base+.30,'plinth',id,'Court foundation strip',.09)
+     if render:panel(aa,bb,base+.30,roof-.11,material,id,'Warm painted facade',.12)
+     panel(aa,bb,roof-.13,roof+.04,'redAccent',id,'Thin parapet edge',.17)
+     # Aged red brick bays, wider opaque glazing and distinct lower sign bands.
+     jmax=max(1,int(round(L/3.2)));sp=L/jmax
+     for j in range(jmax):
+      mid=aa+u*((j+.5)*sp);ww=min(sp*.80,2.95)
+      if ww<.85:continue
+      for k in range(levels):
+       y0=base+k*fh;lo=y0+(.30 if k==0 else fh*.20);hi=min(y0+fh-.18,y0+(2.18 if k==0 else fh*.85))
+       if hi-lo<.55:continue
+       if k==0 and j%4==0 and not render:hi=min(hi,base+2.10)
+       # Flat closed storefront panels; no new interior or access.
+       A=mid-u*ww/2+n*.095;B1=mid+u*ww/2+n*.095
+       panel(A,B1,lo-.05,hi+.06,'frame',id,'Court white metal frames',.07)
+       panel(A+u*.065+n*.058,B1-u*.065+n*.058,lo,hi,'glass2' if (j+k)%3 else 'window',id,'Court tinted glazing',.035)
+       for fraction in ([.5] if ww<1.6 else [.33,.66]):
+        C=A+u*ww*fraction+n*.10;panel(C-u*.022,C+u*.022,lo,hi,'frame',id,'Window mullion',.028)
+       if k==0:
+        # Muted printed display bands, similar to public reference photographs.
+        C=mid+n*.18
+        if j%3!=1:
+         panel(C-u*ww*.47,C+u*ww*.47,lo+.09,min(lo+.61,hi-.07),'shopSignRed' if j%3==0 else 'warmStone',id,'Printed display lower panel',.04)
+     if levels>1:
+      panel(aa+n*.10,bb+n*.10,base+fh-.30,base+fh+.10,'redAccent' if render else 'shopBand',id,'Masonry horizontal fascia',.18)
+     # Vertical rendered framing on the characteristic two-storey courtyard elevation.
+     if render and L>8:
+      for j in range(1,jmax,3):
+       c0=aa+u*j*sp+n*.24
+       panel(c0-u*.25,c0+u*.25,base+.26,roof-.05,'salmonRender',id,'Projecting red facade pilasters',.38)
+      # Canvas awning on the restaurant-like frontage, purely decorative.
+      for t0 in ([.29,.72] if court_primary is not None and np.linalg.norm((a+b)/2-court_primary)<.2 else []):
+       mid=aa+u*L*t0;wd=min(L*.33,5.3);start=base+min(2.85,fh-.16);end=start-.46
+       v=[p3(mid-u*wd/2+n*.14,start),p3(mid+u*wd/2+n*.14,start),p3(mid+u*wd/2+n*1.1,end),p3(mid-u*wd/2+n*1.1,end)]
+       batch('awningCanvas',id,'Sloped beige canvas awning',v,[0,1,2,0,2,3])
+       panel(mid-u*wd/2+n*1.1,mid+u*wd/2+n*1.1,end-.13,end,'awningCanvas',id,'Awning edge',.05)
+     if L>=9 and (levels>1 or render) and court_primary is not None and np.linalg.norm((a+b)/2-court_primary)<.2:
+      logo='BROLIŲ UŽEIGA' if render else ('DROGAS' if id=='B108319006' else 'FOTOGRAFIJA' if id=='B667418896' else 'PARDUOTUVĖ')
+      bg='#713830' if render else '#397c8a' if logo=='DROGAS' else '#d3cdc1';fg='#f3e7d6' if render or logo=='DROGAS' else '#463b34'
+      mid=aa+u*(L*.58)+n*.23;lo=base+min(fh-.2,2.39);hi=lo+.37
+      sign_face(mid,u,n,lo,hi,min(3.9,L*.39),logo,bg,fg,id)
+     r['facade']='reference-inspired courtyard façade: painted and brick pilasters, broad opaque glazing, decorative commercial sign panels, cornices'
+     continue
     if old:
      panel(aa,bb,max(base-.45,min(height(*a),height(*b))-.15),base+.45,'plinth',id,'Dark foundation strip',.09)
      panel(aa,bb,roof-.19,roof+.06,'brickDark',id,'Brick cornice',.14)
@@ -232,6 +302,22 @@ for p0 in polys(iki):
    for jj in np.linspace(0,1,max(3,int(L/2.5))):
     C=st+(en-st)*jj+n0*.085;panel(C-u0*.028,C+u0*.028,base0+.12,base0+2.36,'frame',ikiid,'Storefront frames',.05)
    panel(aa+n0*.16,bb1+n0*.16,base0+2.39,base0+2.58,'brickDark',ikiid,'Brick storefront trim',.24)
+# Courtyard side: visually separate the older red brick volume and dark shop fascia from the parking-facing IKI signage.
+for p0 in polys(iki):
+ for aa,bb1 in zip(p0.exterior.coords[:-1],p0.exterior.coords[1:]):
+  aa,bb1=np.array(aa),np.array(bb1);L=np.linalg.norm(bb1-aa)
+  if L<4.2:continue
+  u0=unit(bb1-aa);n0=np.array([-u0[1],u0[0]]);mid=(aa+bb1)/2
+  if p0.contains(Point(mid+n0*.1)):n0=-n0
+  if n0[0]>.25 or np.dot(n0,unit(px(560,388)-mid))<.4:continue
+  localg=height(*mid);lo=max(base0-.2,min(localg,base0+.4));hi=min(roof0-.38,lo+2.4)
+  a1=aa+n0*.13;b1=bb1+n0*.13
+  panel(a1,b1,lo+.22,hi,'window',ikiid,'Red-brick court display glazing',.15)
+  panel(a1+n0*.08,b1+n0*.08,lo+.22,lo+.57,'shopSignRed',ikiid,'Red display apron',.07)
+  for j in np.linspace(0,1,max(2,int(L/2.1)+1)):
+   c0=a1+(b1-a1)*j+n0*.10;panel(c0-u0*.035,c0+u0*.035,lo+.26,hi,'frame',ikiid,'Court display frames',.06)
+  panel(a1+n0*.06,b1+n0*.06,hi,hi+.42,'redAccent',ikiid,'Red retail fascia',.20)
+  if L>8:sign_face(mid+n0*.26,u0,n0,hi+.04,hi+.37,min(3.7,L*.43),'VIZIA','#922c31','#f5e8e4',ikiid)
 # White raised sign box with green original block lettering, readable on both sides.
 _,aa,bb1,u0,n0,mid=max(edges,key=lambda v:v[0]);ax=[u0[0],0,-u0[1]]
 logo=mid-n0*2.7+u0*3.4;logo_base=roof0
@@ -276,7 +362,16 @@ for line0,wd in manual:paths.append(LineString([px(*p) for p in line0]).buffer(w
 obscure=unary_union([struct.buffer(.03),road_union,parking_union,holes,garden])
 pave_union=unary_union([plaza,*paths,market_shape]).difference(obscure).intersection(B)
 cycle_union=unary_union(cycles).difference(unary_union([struct,road_union,parking_union,holes,garden])).intersection(B)
-drape('Central square and pedestrian network','pave',pave_union.difference(cycle_union),.15)
+square_zone=Point(px(560,388)).buffer(48).intersection(plaza.buffer(4)).intersection(pave_union).difference(cycle_union)
+drape('Central square worn slabs','squarePaving',square_zone,.151)
+drape('Pedestrian network','pave',pave_union.difference(cycle_union).difference(square_zone),.15)
+# Dark inset granite pattern in the public square, stylized from the panorama.
+for k,line0 in enumerate([[(457,397),(530,380),(560,352),(622,337),(704,343)],[(526,380),(554,426),(572,471)],[(560,352),(535,300),(510,271)],[(591,400),(655,397),(745,394)]]):
+ stripe=LineString([px(*x) for x in line0]).buffer(.18,cap_style=2,join_style=2).intersection(square_zone)
+ drape('Dark inlaid paving stripe '+str(k),'squareBand',stripe,.174)
+border=garden.boundary.buffer(.35).difference(garden).intersection(square_zone)
+drape('Dark stone border around planter','squareBand',border,.174)
+
 drape('Cycle paths','cycle',cycle_union,.145)
 drape('Dirt paths','soil',unary_union(soilpaths).difference(obscure).intersection(B),.10)
 # Curb edging as thin rings, not painted parking stalls.
@@ -296,29 +391,46 @@ for line0 in [[(843,0),(866,72),(887,129),(905,189),(930,258),(954,329),(982,402
  for j in np.arange(2,l.length-2,7):
   a0=l.interpolate(j);b0=l.interpolate(min(j+3.1,l.length));q=LineString([a0,b0]).buffer(.057,cap_style=2).intersection(road_union).difference(deck).intersection(B)
   if q.area>.03:surf('Road lane dash','lane',q,lambda x,y:height(x,y)+.105)
-# Old filled fountain and characteristic brick obelisk-clock tower.
-drape('Filled fountain lawn','grass',garden,.18)
-curb=garden.boundary.buffer(.15,cap_style=2,join_style=2)
-prism('Old fountain low stone edge',curb,lambda x,y:height(x,y)+.06,lambda x,y:height(x,y)+.35,'fountain','concrete','curb')
-c=px(560,388);y=height(*c)+.27;center=p3(c,y);rot=unit(p3(px(591,400),y)-center);rot[1]=0;rot=unit(rot);ort=np.cross(rot,[0,1,0])
-cube(center+[0,.24,0],(1.7,.48,1.7),'concrete','fountain','Tower plinth',rot)
-for a0 in [-1,1]:
- for b0 in [-1,1]:
-  o=rot*a0*.53+ort*b0*.53
-  cube(center+o+[0,5.65,0],(.38,10.8,.38),'brick','fountain','Four red masonry piers',rot)
-  cube(center+o+[0,11.0,0],(.73,.65,.73),'brickDark','fountain','Pier cap',rot)
-  cube(center+o*1.22+[0,11.72,0],(1.12,.95,1.12),'brick','fountain','Cantilever crown',rot)
-cube(center+[0,3.8,0],(1.62,.50,1.62),'brick','fountain','Cross beam',rot)
-cube(center+[0,10.85,0],(1.65,.45,1.65),'brick','fountain','Upper cross beam',rot)
+# Central raised planter with winter soil, ribbed red landmark and slatted benches.
+drape('Winter planter soil','leafLitter',garden,.18)
+curb=garden.boundary.buffer(.14,cap_style=2,join_style=2)
+prism('Low stone planter edge',curb,lambda x,y:height(x,y)+.04,lambda x,y:height(x,y)+.30,'fountain','warmStone','portalCap')
+c=px(560,388);y=height(*c)+.17;center=p3(c,y);rot=unit(p3(px(591,400),y)-center);rot[1]=0;rot=unit(rot);ort=np.cross(rot,[0,1,0])
+# Two thick, close-set red shafts with deep decorative fluting; total model height retained.
+for sign in [-1,1]:
+ o=rot*sign*.43
+ cube(center+o+[0,5.74,0],(.67,11.48,.89),'towerRed','fountain','Red rectangular tower shaft',rot)
+ for side in (-1,1):
+  for j in range(7):
+   cube(center+o+rot*(j-3)*.080+ort*side*.454+[0,6.12,0],(.034,10.05,.055),'towerRib','fountain','Vertical red fluting',rot)
+ cube(center+o+[0,11.62,0],(.94,.28,1.04),'towerRed','fountain','Projecting shaft cap',rot)
+ cube(center+o+[0,11.80,0],(1.02,.08,1.12),'redAccent','fountain','Dark cap trim',rot)
+# Dark recessed strip, no open climbable space.
+cube(center+[0,5.75,0],(.27,11.4,.70),'towerShadow','fountain','Deep central dark recess',rot)
+cube(center+[0,11.98,0],(1.61,.14,.42),'towerRed','fountain','Top joining detail',rot)
 for a0,b0 in zip(list(garden.exterior.coords)[:4],list(garden.exterior.coords)[1:5]):
  a0,b0=np.array(a0),np.array(b0);u0=unit(b0-a0);n0=np.array([-u0[1],u0[0]])
  if garden.contains(Point((a0+b0)/2+n0*.2)):n0=-n0
  for t0 in [.23,.71]:
-  pp=a0+(b0-a0)*t0+n0*.53;g0=height(*pp);ax0=p3(a0+u0,0)-p3(a0,0)
-  cube(p3(pp,g0+.44),(2.15,.12,.49),'darkMetal','fountain','Square bench',ax0)
-  for sign0 in [-1,1]:cube(p3(pp+u0*.79*sign0,g0+.23),(.14,.46,.39),'concrete','fountain','Bench legs',ax0)
+  pp=a0+(b0-a0)*t0+n0*.57;g0=height(*pp);ax0=[u0[0],0,-u0[1]]
+  # Slatted seat and backrest made as separate weathered grey timber strips.
+  for j in range(4):cube(p3(pp+n0*(j-1.5)*.117,g0+.45),(2.15,.048,.095),'benchWood','fountain','Slatted bench seat',ax0)
+  for j in range(4):cube(p3(pp-n0*.24-n0*j*.022,g0+.62+j*.107),(2.15,.073,.047),'benchWood','fountain','Slatted bench back',ax0)
+  for sign0 in [-1,1]:
+   e=pp+u0*.80*sign0
+   cube(p3(e,g0+.22),(.115,.44,.44),'darkMetal','fountain','Bench cast metal supports',ax0)
+   rod(p3(e-n0*.24,g0+.39),p3(e-n0*.31,g0+.97),.042,'darkMetal','fountain','Bench back supports')
+  if t0==.23:
+   e=pp+u0*1.45;hh=height(*e)
+   rod(p3(e,hh+.06),p3(e,hh+.74),.17,'charcoal','fountain','Small round litter bin',10)
+   rod(p3(e,hh+.74),p3(e,hh+.78),.195,'darkMetal','fountain','Litter bin rim',10)
+# Generic manhole texture meshes and small repairs in the existing paved field.
+for j,(xx,zz) in enumerate([(508,404),(609,383),(588,439),(647,365),(495,343),(572,452),(635,410)]):
+ p0=px(xx,zz)
+ if square_zone.contains(Point(p0)):
+  h0=height(*p0)+.182;rod(p3(p0,h0-.015),p3(p0,h0),.30,'manhole','fountain','Weathered round utility cover',16)
 obstacle(Point(c).buffer(.82,cap_style=3),'fountain tower',y,y+12.4)
-detail_meta['fountain']={'center':local(c),'height_m':12.5,'status':'Filled basin; form inferred from city photo / LiDAR'}
+detail_meta['fountain']={'center':local(c),'height_m':12.5,'status':'Stylized red fluted shafts, winter planter and slatted benches, based on public 2024/2026 panorama appearance'}
 # Steel pedestrian ramp beside Ukmerges. Ground and deck independent.
 ramp_line=path(353917638);rp=[np.array(p) for p in ramp_line.coords];ramp_len=ramp_line.length
 start=height(*rp[0]);finish=height(*rp[-1]);start=max(start,15.75);finish=max(finish,10.3)
@@ -451,8 +563,22 @@ for pp in tree_points:
  if hard.contains(Point(pp)) or any(np.linalg.norm(pp-e)<3.2 for e in tree_locations):continue
  if len(tree_locations)>=135:break
  tree_locations.append(pp)
+evergreens=[]
 for pp in tree_locations:
  z0=height(*pp);base0=p3(pp,z0);lidartop=float(sample(dsm,[pp[0]],[pp[1]],.5)[0])-BASE;h0=min(12.5,max(5.2,lidartop-z0 if lidartop-z0>3 else rng.uniform(6,10)))
+ if min(np.linalg.norm(pp-px(*q)) for q in [(671,369),(711,364)])<2.0:
+  evergreens.append(pp);h0=max(6.7,h0);rr=h0*.021
+  rod(base0,base0+[0,h0,0],rr,'bark','trees','Spruce trunk',7,.026)
+  # Irregular layered branches with tapered low-poly needles in several muted tones.
+  for j in range(10):
+   y1=h0*(.19+j*.073);radius=h0*.30*(1-j/11)
+   for k in range(8):
+    th=math.tau*(k/8)+rng.uniform(-.16,.16);dr=np.array([math.cos(th),0,math.sin(th)]);lat=np.cross(dr,[0,1,0])
+    tip=base0+[0,y1-.35,0]+dr*radius*rng.uniform(.85,1.13)
+    root=base0+[0,y1+.22,0];L=radius*.29;cen=root*.40+tip*.60
+    vv=[root,cen+lat*L,tip,cen-lat*L,cen+[0,.48,0]]
+    batch(['needleDark','needleGreen','needleLight'][(j+k)%3],'trees','Evergreen branch clusters',vv,[0,1,4,1,2,4,2,3,4,3,0,4,0,3,2,0,2,1])
+  obstacle(Point(pp).buffer(rr),'tree trunk',z0,z0+h0);continue
  stem=base0+[rng.uniform(-.18,.18),h0*.8,rng.uniform(-.18,.18)];rr=h0*.027
  rod(base0,stem,rr,'bark','trees','Bare deciduous trunks',7,rr*.21)
  for j in range(6):
@@ -484,10 +610,10 @@ for p0 in [(512,365),(602,381),(608,404),(634,395),(580,446),(562,449),(480,411)
  pp=px(*p0);pt=Point(pp)
  if pave_union.contains(pt) and not openhard.contains(pt):
   blob(pp,rng.uniform(.65,1.65),rng.uniform(.32,.85),.015,'puddle',.18);puddlecount+=1
-detail_meta['environment']={'bare_trees':len(tree_locations),'snow_piles':snowcount,'puddles':puddlecount,'palette':'December reference photos; damp brick, muted vegetation, overcast'}
+detail_meta['environment']={'bare_trees':len(tree_locations)-len(evergreens),'evergreens':len(evergreens),'snow_piles':snowcount,'puddles':puddlecount,'palette':'December reference photos; damp brick, muted vegetation, overcast'}
 for (cat,group,name),(v,i) in detail_batches.items():mesh(name,cat,v,i,group)
 # Generate seamless original surface maps, no Google imagery or private photos embedded.
-texture_specs={'portalConcrete':[3,3,'wall'],'portalCap':[3,3,'auto'],'panelWall':[3.0,2.75,'wall'],'balconyPattern':[2.0,.72,'wall'],'brick':[2.0,1.05,'wall'],'brickDark':[2.0,1.05,'wall'],'concrete':[3.0,3.0,'auto'],'ground':[7,7,'horizontal'],'road':[5,5,'horizontal'],'parking':[5,5,'horizontal'],'pave':[3.0,3.0,'horizontal'],'cycle':[5,5,'horizontal'],'tile':[2.4,2.4,'wall'],'tunnelWall':[2.4,2.4,'wall'],'tunnel':[2.4,2.4,'horizontal'],'stairs':[2.4,2.4,'horizontal'],'roofDark':[4,4,'horizontal'],'soil':[4,4,'horizontal'],'grass':[4,4,'horizontal'],'canopy':[3,3,'horizontal'],'glass2':[2,3,'wall']}
+texture_specs={'salmonRender':[3,3,'wall'],'squarePaving':[2.4,2.4,'horizontal'],'squareBand':[.9,.9,'horizontal'],'leafLitter':[2.5,2.5,'horizontal'],'towerRed':[3,3,'wall'],'stairRiser':[2.4,2.4,'wall'],'portalConcrete':[3,3,'wall'],'portalCap':[3,3,'auto'],'panelWall':[3.0,2.75,'wall'],'balconyPattern':[2.0,.72,'wall'],'brick':[2.0,1.05,'wall'],'brickDark':[2.0,1.05,'wall'],'concrete':[3.0,3.0,'auto'],'ground':[7,7,'horizontal'],'road':[5,5,'horizontal'],'parking':[5,5,'horizontal'],'pave':[3.0,3.0,'horizontal'],'cycle':[5,5,'horizontal'],'tile':[2.4,2.4,'wall'],'tunnelWall':[2.4,2.4,'wall'],'tunnel':[2.4,2.4,'horizontal'],'stairs':[2.4,2.4,'horizontal'],'roofDark':[4,4,'horizontal'],'soil':[4,4,'horizontal'],'grass':[4,4,'horizontal'],'canopy':[3,3,'horizontal'],'glass2':[2,3,'wall']}
 textures={};Path('output/textures').mkdir(exist_ok=True)
 nr=np.random.default_rng(42)
 for cat,(sx,sy,mode0) in texture_specs.items():
@@ -509,7 +635,24 @@ for cat,(sx,sy,mode0) in texture_specs.items():
    for i in range(-1,cols+1):
     xx=round(i*N/cols+off)
     draw.line([(xx,yy),(xx,ye)],fill=(120,107,94),width=1)
- elif cat in ('pave','tunnel','stairs','tunnelWall','tile'):
+ elif cat=='squarePaving':
+  # Slab-level colour drift, subtle fractured joints and fine dirt speckle.
+  for row in range(4):
+   for j in range(4):
+    x0=j*N//4;y0=row*N//4;x1=(j+1)*N//4;y1=(row+1)*N//4
+    rgb=tuple(np.clip(c0+nr.normal(0,6),0,255).astype(int))
+    draw.rectangle((x0,y0,x1,y1),fill=rgb,outline=tuple(np.clip(c0-25,0,255).astype(int)),width=1)
+    for k in range(100):
+     xx=int(nr.integers(x0,max(x1,x0+1)));yy=int(nr.integers(y0,max(y1,y0+1)));draw.point((xx,yy),fill=tuple(np.clip(np.array(rgb)+nr.normal(0,16),0,255).astype(int)))
+    if (j+row*3)%7==0:
+     draw.line([(x0+2,y0+15),(x0+15,y0+20),(x0+24,y0+38),(x1-3,y1-2)],fill=tuple(np.clip(c0-30,0,255).astype(int)),width=1)
+ elif cat=='squareBand':
+  for j in range(9):
+   x0=j*N//9;draw.line([(x0,0),(x0,N)],fill='#525456',width=2);draw.line([(0,x0),(N,x0)],fill='#525456',width=2)
+ elif cat=='leafLitter':
+  for k in range(1400):
+   x0,y0=nr.integers(0,N,2);cc=tuple(np.clip(c0+nr.normal(0,21),0,255).astype(int));draw.ellipse((int(x0),int(y0),int(x0+3),int(y0+1)),fill=cc)
+ elif cat in ('pave','tunnel','stairs','stairRiser','tunnelWall','tile'):
   cols=6 if cat=='pave' else 8;rows=6 if cat=='pave' else 10
   for i in range(cols):draw.line([(round(i*N/cols),0),(round(i*N/cols),N)],fill=tuple(np.maximum(c0-15,0).astype(int)),width=1)
   for i in range(rows):draw.line([(0,round(i*N/rows)),(N,round(i*N/rows))],fill=tuple(np.maximum(c0-18,0).astype(int)),width=1)
@@ -521,6 +664,11 @@ for cat,(sx,sy,mode0) in texture_specs.items():
  elif cat=='canopy':
   for x0 in range(0,N,64):draw.line([(x0,0),(x0,N)],fill='#b9bdb8',width=1)
  fn=Path('output/textures')/(cat+'.jpg');im0.save(fn,quality=83);textures[cat]=base64.b64encode(fn.read_bytes()).decode()
+for cat,(label,bg,fg) in sign_images.items():
+ im0=Image.new('RGB',(512,112),bg);d=ImageDraw.Draw(im0);font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',48)
+ while d.textbbox((0,0),label,font=font)[2]>480:font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',font.size-2)
+ box0=d.textbbox((0,0),label,font=font);d.text(((512-box0[2])/2,(112-(box0[3]-box0[1]))/2-box0[1]),label,font=font,fill=fg)
+ fn=Path('output/textures')/(cat+'.jpg');im0.save(fn,quality=88);textures[cat]=base64.b64encode(fn.read_bytes()).decode();texture_specs[cat]=[1,1,'wall']
 # UV function shared by OBJ and viewer: dominant plane on vertical surfaces.
 def mesh_uv(pos,inds,cat):
  if cat not in texture_specs:return np.zeros((len(pos),2),np.float32)
