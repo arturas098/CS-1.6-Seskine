@@ -56,7 +56,7 @@ for q,at in official:
   if gap.area>4:builds.append((gap,{},str(at['OBJECTID']),'GRPK'))
 # arrays per object; triangles indexed with material index in each mesh.
 meshes=[]
-COL={'ground':'#a7b295','side':'#687768','road':'#6d7172','parking':'#9b9e94','wall':'#e0dbcc','roof':'#a4a39a','roofpart':'#b8b8b0','bridge':'#999e9c','rail':'#d7d4ca','tunnel':'#a8a39a','tunnelWall':'#aaa79e','tunnelCeil':'#9a9896','stairs':'#b8b2a3'}
+COL={'ground':'#a7b295','side':'#687768','road':'#6d7172','parking':'#9b9e94','wall':'#ded8c9','roof':'#969590','roofpart':'#b8b8b0','bridge':'#999e9c','rail':'#d7d4ca','tunnel':'#a8a39a','tunnelWall':'#aaa79e','tunnelCeil':'#9a9896','stairs':'#b8b2a3'}
 def mesh(name,cat,verts,inds,group=None):
  if not inds:return
  meshes.append({'name':name,'cat':cat,'group':group,'color':COL[cat],'p':base64.b64encode(np.array(verts,np.float32).tobytes()).decode(),'i':base64.b64encode(np.array(inds,np.uint32).tobytes()).decode()})
@@ -92,14 +92,22 @@ holes=unary_union(stair_shapes)
 # Terrain 1.8m lattice, exact red crop; open all three stairs, clipped exactly.
 Nx=math.ceil(W/2);Ny=math.ceil(H/2);xs=np.linspace(bb[0],bb[2],Nx+1);ys=np.linspace(bb[1],bb[3],Ny+1);X,Y=np.meshgrid(xs,ys);hs=sample(g,X.ravel(),Y.ravel()).reshape(X.shape)-BASE
 # Bridge DTM may include deck returns: use interpolation from road grade outside deck.
-bridge=path(5783948); deck=bridge.buffer(11.9,cap_style=2).intersection(B)
+bridge_osm=path(5783948)
+# GRPK level-1 ends extend to the real road joins. Keep OSM direction, cover approach joints.
+ap,bp0=np.array(bridge_osm.coords[0]),np.array(bridge_osm.coords[-1]);uv=(bp0-ap)/np.linalg.norm(bp0-ap)
+bridge_pts=[np.array(p) for f in json.load(open('source/grpk_road7.json'))['features'] for path0 in f['geometry']['paths'] for p in path0]
+projs=[float(np.dot(p-ap,uv)) for p in bridge_pts]
+bridge=LineString([ap+uv*(min(projs)-.8),ap+uv*(max(projs)+.8)])
+deck=bridge.buffer(11.9,cap_style=2).intersection(B)
 bridgepoints=np.array(bridge.coords);tt=np.linspace(0,1,25);bp=bridgepoints[0]+tt[:,None]*(bridgepoints[-1]-bridgepoints[0]);bh=sample(dsm,bp[:,0],bp[:,1],.5)-BASE
 deckA=float(np.median(bh[:5]));deckB=float(np.median(bh[-5:]))
 def deckh(x,y):
  t=np.clip(bridge.project(Point(x,y))/bridge.length,0,1);return deckA*(1-t)+deckB*t
 print('Bridge top ABS',deckA+BASE,deckB+BASE,'ground samples',float(np.min(hs)+BASE),flush=True)
 # Bridge underlying ground: use nearest off-deck ground values along each longitudinal road cross section.
-mask=contains_xy(deck.buffer(1),X,Y); 
+# Only lower terrain under the actual clear span; preserve the approach embankments.
+inner=LineString([bridge.interpolate(7),bridge.interpolate(bridge.length-7)]).buffer(11.9,cap_style=2).intersection(B)
+mask=contains_xy(inner,X,Y); 
 if mask.any():
  ii=ndi.distance_transform_edt(mask,return_distances=False,return_indices=True);nh=hs[tuple(ii[:,mask])];dh=np.array([deckh(x,y) for x,y in zip(X[mask],Y[mask])]);hs[mask]=np.minimum(hs[mask],np.minimum(nh,dh-4.9))
 # Use adjusted terrain for all surface elevation queries.
@@ -250,7 +258,7 @@ im=ortho.transform((1226,838),Image.Transform.EXTENT,bounds,Image.Resampling.BIC
 points=Z['point_sample'];points=points[(points[:,0]>=bb[0])&(points[:,0]<=bb[2])&(points[:,1]>=bb[1])&(points[:,1]<=bb[3])];points=np.column_stack([points[:,0]-cx,points[:,2]-BASE,cy-points[:,1]]).astype(np.float32)
 # Use playable geometry incl holes, not arbitrary bounding rectangle.
 records.sort(key=lambda r:r['address'])
-meta={'name':'de_centriukas v0.1','bounds_lks94':bb,'width_m':W,'height_m':H,'origin_lks94':[cx,cy],'vertical_datum_base_m':BASE,'playable':[coords(q) for q in polys(P)],'buildings':records,'roads':roadprops,'tunnel':{'centerline':[local(q) for q in tunnel.coords],'shape':[coords(q) for q in polys(tun_shape)],'walkable':[coords(q) for q in polys(tunall)],'floor':round(floor,3),'ceiling':round(ceil,3),'stairs':stairdata,'source':'OSM centreline and steps; dimensions and floor provisional'},'bridge':{'poly':[coords(q) for q in polys(deck)],'a':local(bridge.coords[0]),'b':local(bridge.coords[-1]),'hA':deckA,'hB':deckB,'source':'OSM bridge centreline, LiDAR DSM deck, assumed width'},'ground_grid':{'nx':Nx+1,'ny':Ny+1,'p':base64.b64encode(hs.astype(np.float32).tobytes()).decode()},'points':len(points),'sources':['GRPK official building/road geometries','OpenStreetMap contributors (ODbL): address/footprints, underpass, bridge','Vilnius 2024 orthophoto','Vilnius LiDAR four LAS tiles'],'building_count':len(records),'roof_parts':sum(len(r['roof_patches']) for r in records)}
+meta={'name':'de_centriukas v0.1','bounds_lks94':bb,'width_m':W,'height_m':H,'origin_lks94':[cx,cy],'vertical_datum_base_m':BASE,'playable':[coords(q) for q in polys(P)],'buildings':records,'roads':roadprops,'tunnel':{'centerline':[local(q) for q in tunnel.coords],'shape':[coords(q) for q in polys(tun_shape)],'walkable':[coords(q) for q in polys(tunall)],'floor':round(floor,3),'ceiling':round(ceil,3),'stairs':stairdata,'source':'OSM centreline and steps; dimensions and floor provisional'},'bridge':{'poly':[coords(q) for q in polys(deck)],'a':local(bridge.coords[0]),'b':local(bridge.coords[-1]),'hA':deckA,'hB':deckB,'source':'OSM bridge centreline with GRPK approach endpoints, LiDAR DSM deck, assumed width'},'ground_grid':{'nx':Nx+1,'ny':Ny+1,'p':base64.b64encode(hs.astype(np.float32).tobytes()).decode()},'points':len(points),'sources':['GRPK official building/road geometries','OpenStreetMap contributors (ODbL): address/footprints, underpass, bridge','Vilnius 2024 orthophoto','Vilnius LiDAR four LAS tiles'],'building_count':len(records),'roof_parts':sum(len(r['roof_patches']) for r in records)}
 json.dump({k:v for k,v in meta.items() if k!='ground_grid'},open('output/map_metadata.json','w'),ensure_ascii=False,indent=2)
 json.dump(records,open('output/buildings_by_address.json','w'),ensure_ascii=False,indent=2)
 data={'meta':meta,'meshes':meshes,'pointData':base64.b64encode(points.tobytes()).decode(),'ortho':base64.b64encode(open('output/ortho_2024.jpg','rb').read()).decode()}
