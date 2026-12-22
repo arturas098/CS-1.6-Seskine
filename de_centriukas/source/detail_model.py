@@ -187,7 +187,7 @@ panel(a+n*.12,a+u*1.35+n*.12,mxbase-.12,mxroof+.16,'maximaBrown',mxid,'Brown cor
 atlas={'M':['10001','11011','10101','10101','10001','10001','10001'],'A':['01110','10001','10001','11111','10001','10001','10001'],'X':['10001','10001','01010','00100','01010','10001','10001'],'I':['111','010','010','010','010','010','111']}
 letter_center=a+u*L*.71+n*.25
 # Front text direction flipped if outward-facing normal requires it.
-if np.cross(np.r_[u,0],np.r_[n,0])[2]<0:u=-u
+if np.cross(np.r_[u,0],np.r_[n,0])[2]>0:u=-u
 for k,ch in enumerate('MAXIMA'):
  for row,pattern in enumerate(atlas[ch]):
   for j,on in enumerate(pattern):
@@ -208,7 +208,7 @@ for p0 in polys(iki):
   if L<2:continue
   u0=unit(bb1-aa);n0=np.array([-u0[1],u0[0]]);mid=(aa+bb1)/2
   if p0.contains(Point(mid+n0*.1)):n0=-n0
-  if np.dot(n0,unit(np.array(target.coords[0])-mid))<.45:continue
+  if n0[0]<.55 and np.dot(n0,unit(np.array(target.coords[0])-mid))<.55:continue
   edges.append((L,aa,bb1,u0,n0,mid))
   # Follow the upper LiDAR parcel where it reaches this facade.
   top0=roof0
@@ -234,12 +234,16 @@ for p0 in polys(iki):
    panel(aa+n0*.16,bb1+n0*.16,base0+2.39,base0+2.58,'brickDark',ikiid,'Brick storefront trim',.24)
 # White raised sign box with green original block lettering, readable on both sides.
 _,aa,bb1,u0,n0,mid=max(edges,key=lambda v:v[0]);ax=[u0[0],0,-u0[1]]
-logo=mid-n0*2.7+u0*3.4;logo_base=roof0+2.3
+logo=mid-n0*2.7+u0*3.4;logo_base=roof0
+for patch in r0['roof_patches']:
+ pq=unary_union([Polygon([(cx+x,cy-z) for x,z in pg[0]], [[(cx+x,cy-z) for x,z in hole] for hole in pg[1:]]) for pg in patch['geometry']])
+ if pq.covers(Point(logo)):logo_base=max(logo_base,patch['height_abs_m']-BASE)
+
 cube(p3(logo,logo_base+.24),(2.65,.48,1.8),'concrete',ikiid,'Roof sign support',ax)
 cube(p3(logo,logo_base+1.52),(3.10,2.1,1.12),'ikiSignWhite',ikiid,'White IKI roof sign',ax)
 glyph={'I':['111','010','010','010','010','010','111'],'K':['10001','10010','10100','11000','10100','10010','10001']}
 for sg in (-1,1):
- uu=u0*sg
+ uu=np.array([-n0[1],n0[0]])*sg
  for k,ch in enumerate('IKI'):
   for j,row in enumerate(glyph[ch]):
    for i,on in enumerate(row):
