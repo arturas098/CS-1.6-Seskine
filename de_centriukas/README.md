@@ -61,3 +61,9 @@ V01 turi visą 65 namo bokštą su skirtingų aukščių stogais ir du ties riba
 - Perėjos modelyje rekonstruotas vientisas sienų ir lubų apvalkalas, laiptų pakopų ir parapetų jungtys; vizualus DTM paviršius prie angų interpoliuotas, pradiniai LiDAR failai nepakeisti. Pakartotiniai elementai sujungti į mažiau atvaizdavimo objektų. Judėjimo žingsnis atsižvelgia į kadrų trukmę. Interjero matmenys apytiksliai, ne geodeziniai.
 
 [3D apžvalga](https://arturas098.github.io/CS-1.6-Seskine/de_centriukas/?rev=20261222walk) · [Aikštė prie fontano](https://arturas098.github.io/CS-1.6-Seskine/de_centriukas/?rev=20261222walk#aikste) · [Požeminė perėja](https://arturas098.github.io/CS-1.6-Seskine/de_centriukas/?rev=20261222walk#tunelis)
+
+## Muzika (pasirinktinai)
+
+HTML peržiūroje mygtukas ♪ leidžia pasirinkti savo MP3 arba įvesti tiesioginę HTTPS garso nuorodą; įrašas kartojamas, garsumas reguliuojamas. Nuorodos su asmeniniais prieigos raktais nesaugomos repozitorijoje. Naršyklėje grojimas prasideda paspaudus „Paleisti“.
+
+CS 1.6: [pasirinktinis muzikos priedas ZIP](cs16/de_centriukas_V01_music.zip). Įdėk savo MP3 į `cstrike/sound/de_centriukas/confusion.mp3`, užsikrovus žemėlapiui vykdyk `exec de_centriukas_music.cfg`. Sustabdyti `mp3 stop`. Priedas muzikos failo nepateikia ir BSP nekeičia.
