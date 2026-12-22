@@ -12,7 +12,7 @@
    message.textContent=err.message || String(err);
    retry.type='button';retry.textContent='Bandyti dar kartą';
    retry.style.cssText='padding:12px 18px;border-radius:10px;background:#1d3736;color:white;font-weight:bold';
-   retry.onclick=()=>{const url=new URL(location.href);url.searchParams.set('retry',Date.now().toString());location.replace(url.href)};
+   retry.onclick=()=>location.reload();
    panel.append(title,message,retry);el.append(panel);
    console.error('V01 loader:',err);
  };

@@ -1,8 +1,8 @@
 # de_centriukas v0.1 — Šeškinės centro tūrinis modelis
 
-**Overview:** https://arturas098.github.io/CS-1.6-Seskine/de_centriukas/
+**HTML:** [index.html](index.html)
 
-2026-12-22 V01. Atnaujintas dabartinės Šeškinės centro aikštės, turgelio ir gatvių modelis. Ankstesnė 750 × 500 m apžvalga pakeista pagal naudotojo raudoną ir geltoną kontūrus. Sutapatinta su 2024 ortofoto (koreliacija 0,956). Modelio ribos: EPSG:3346 X 580026.949–580435.484, Y 6064953.845–6065233.120; ~408,54 × 279,28 m. Lokali OBJ X rytai, Z pietūs, Y aukštis virš 156 m.
+2026-12-22 V01. Atnaujintas dabartinės Šeškinės centro aikštės, turgelio ir gatvių modelis. Ankstesnė 750 × 500 m apžvalga pakeista pagal projekto raudoną ir geltoną kontūrus. Sutapatinta su 2024 ortofoto (koreliacija 0,956). Modelio ribos: EPSG:3346 X 580026.949–580435.484, Y 6064953.845–6065233.120; ~408,54 × 279,28 m. Lokali OBJ X rytai, Z pietūs, Y aukštis virš 156 m.
 
 ## CS 1.6 · V01
 
@@ -34,16 +34,16 @@ V01 turi visą 65 namo bokštą su skirtingų aukščių stogais ir du ties riba
 - OBJ ir MTL skirti 3D modelio redagavimui. Žaidimo failai pateikti atskirame CS 1.6 archyve.
 
 ## V01 žiemos detalizavimas
-- Šeškinės g. 26, 28, 28A, 30 ir 32 pastatų raudonų plytų fasadai, tamsūs cokoliai, langai ir dalies langų grotos; šiuolaikinių Ukmergės g. tūrių stiklo juostos. Medžiagos procedūrinės, originalios, pagal asmenines nuotraukas ir viešas vaizdines nuorodas. Langų ritmas ir durys preliminarūs, ne tiksliai išmatuoti.
+- Šeškinės g. 26, 28, 28A, 30 ir 32 pastatų raudonų plytų fasadai, tamsūs cokoliai, langai ir dalies langų grotos; šiuolaikinių Ukmergės g. tūrių stiklo juostos. Medžiagos procedūrinės, originalios, pagal atskaitos nuotraukas ir viešas vaizdines nuorodas. Langų ritmas ir durys preliminarūs, ne tiksliai išmatuoti.
 - 141 belapis medis, 2 eglės, 30 mažų sniego sankaupų ir 55 balos. Pilkas dangus, drėgnas asfaltas ir trinkelės. IKI stovėjimo aikštelė vientisa, be vietų linijų. Šaligatviai ir takai iš OSM bei ortofoto; dviračių takų žymėjimas tikslintinas.
 - Užpiltas fontanas su apie 12,5 m bokštu su dviem raudonų plytų atramomis ir metaline ažūrine konstrukcija, metalinė rampa, du stotelių paviljonai, stovintis uždaras 3G autobusas ir WebGL dūmai; gėlių turgelio baltos stoginės su prekystaliais; požeminė perėja su oranžinėmis sienomis, uždaromis vitrinomis, geltona apatine juosta ir šviestuvais. Geometrija apytikslė, detalės taisomos atskirai.
 - HTML yra savarankiškas; OBJ/MTL turi UV ir atskirą textures katalogą. Vietiniai patikrinimai: WebGL 3D, perėjos vaizdas, greitos vietų nuorodos; kolizijų testai test_collision.cjs ir test_winter.cjs.
 - GitHub publikacijoje pilnas OBJ ir jo tekstūros pateikiami model/de_centriukas_v01.zip, kad nereikėtų atverti didelio teksto failo. Drive de_centriukas_v01.zip papildomai turi rekonstravimo išeities duomenis.
 
 ## V01 papildomos pataisos
-- Šeškinės g. 65 monolito išorė perkelta iš naudotojo de_seskine modelio, pritaikyta prie pilno pastato kontūro ir LiDAR aukščio; Šeškinės g. 59 ir 79 analogiški tūriai lieka nukirpti ties modelio riba. Pilnasis bokštas matomas atskiroje architektūrinėje galerijoje su virtualiu liftu ir stogo apžvalga, ne žaidėjo judėjimo zona.
+- Šeškinės g. 65 monolito išorė perkelta iš projekto de_seskine modelio, pritaikyta prie pilno pastato kontūro ir LiDAR aukščio; Šeškinės g. 59 ir 79 analogiški tūriai lieka nukirpti ties modelio riba. Pilnasis bokštas matomas atskiroje architektūrinėje galerijoje su virtualiu liftu ir stogo apžvalga, ne žaidėjo judėjimo zona.
 - Perėjos galų ir laiptų aikštelių angos sutvarkytos, lubų aukštis 3,05 m. IKI pusės laiptų kraštai – betono parapetai su rausva apdaila, viršutine kepure ir vidiniais turėklais, modeliuotas maždaug 0,72 m antžeminis bortelis. Aikštės platūs laiptai (10 pakopų) vietoje reljefo kalnelio.
-- Pagal vizualines naudotojo nuorodas atskirti surenkamų gyvenamųjų blokų fasadai: siūlės, langai, balkonai, laiptinių ir įėjimų kompozicija; Maxima ir IKI fasadai ir stilizuotos iškabos, IKI stogo ženklas. Tekstūros sukurtos procedūriškai; tikslus langų, fasadų ir iškabų išdėstymas nėra geodeziškai patvirtintas.
+- Pagal vizualines projekto nuorodas atskirti surenkamų gyvenamųjų blokų fasadai: siūlės, langai, balkonai, laiptinių ir įėjimų kompozicija; Maxima ir IKI fasadai ir stilizuotos iškabos, IKI stogo ženklas. Tekstūros sukurtos procedūriškai; tikslus langų, fasadų ir iškabų išdėstymas nėra geodeziškai patvirtintas.
 - Patikrinti 206/206 sienų kolizijų testai, 20/20 uždarų pastatų centrų, perėjos trijų atšakų ir aikštės laiptų judėjimas. CS 1.6 BSP ir šuolio fizika šiame HTML neįgyvendinti.
 
 ## Duomenų šaltiniai
@@ -52,15 +52,15 @@ V01 turi visą 65 namo bokštą su skirtingų aukščių stogais ir du ties riba
 - [Vilniaus miesto 2024 ortofoto](https://gis.vplanas.lt/arcgis/rest/services/Baziniai_zemelapiai/ORTO_2024_LKS/MapServer).
 - [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL: 2026-12-22 gauta ištrauka, adresai, pastatai, keliai, viadukas ir perėja. Šaltinio ištrauka pateikiama archyve.
 - [Vilniaus pastatų administravimas](https://opencity.idvilnius.lt/gis/rest/services/Pastatai/Pastatu_administravimas/MapServer), adresai ir statybos metai.
-- [Google Drive V01](https://drive.google.com/drive/folders/1eKcJsaieqn_ipXLyZvazgufpY29p8jJq) – HTML, OBJ, MTL, metaduomenys, duomenų paruošimo kodas ir LiDAR grid; ankstesni nesumažinti LAZ.
+- Atskiras duomenų archyvas – HTML, OBJ, MTL, metaduomenys, duomenų paruošimo kodas ir LiDAR grid; ankstesni nesumažinti LAZ.
 
 - [Šeškinės centro vizija ir veiksmų planas](https://vilnius.lt/rest/assets/5efa7f11-e203-4366-a88a-31a2f5d8c3d9), p. 14–15 ir 24–25: fontanas, perėja, rampa. Street View naudotas kaip vizualinis orientyras, nuotraukų tekstūros neperkopijuotos.
 
 ## V01 aikštės vizualo ir perėjos geometrijos pataisa
-- Pagal naudotojo panoramas: centrinės aikštės raudono bokšto siluetas, žema želdinių sala su akmens kraštu, suolai, spygliuočiai, šviesios trinkelės ir tamsesni intarpai. Aikštės pusės fasadai turi atskirus raudonų plytų, rausvo tinko, vitrinų, stogelių ir stilizuotų iškabų elementus. Medžiagos originalios, ne Street View vaizdų kopijos; detalės interpretuotos vizualiai.
+- pagal projekto panoramas: centrinės aikštės raudono bokšto siluetas, žema želdinių sala su akmens kraštu, suolai, spygliuočiai, šviesios trinkelės ir tamsesni intarpai. Aikštės pusės fasadai turi atskirus raudonų plytų, rausvo tinko, vitrinų, stogelių ir stilizuotų iškabų elementus. Medžiagos originalios, ne Street View vaizdų kopijos; detalės interpretuotos vizualiai.
 - Perėjos modelyje rekonstruotas vientisas sienų ir lubų apvalkalas, laiptų pakopų ir parapetų jungtys; vizualus DTM paviršius prie angų interpoliuotas, pradiniai LiDAR failai nepakeisti. Pakartotiniai elementai sujungti į mažiau atvaizdavimo objektų. Judėjimo žingsnis atsižvelgia į kadrų trukmę. Interjero matmenys apytiksliai, ne geodeziniai.
 
-[3D apžvalga](https://arturas098.github.io/CS-1.6-Seskine/de_centriukas/?rev=20261222walk) · [Aikštė prie fontano](https://arturas098.github.io/CS-1.6-Seskine/de_centriukas/?rev=20261222walk#aikste) · [Požeminė perėja](https://arturas098.github.io/CS-1.6-Seskine/de_centriukas/?rev=20261222walk#tunelis)
+[3D apžvalga](index.html) · [Aikštė prie fontano](index.html#aikste) · [Požeminė perėja](index.html#tunelis)
 
 ## Muzika (pasirinktinai)
 

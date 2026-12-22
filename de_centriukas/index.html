@@ -180,14 +180,8 @@ nav .on{background:#1d3736;color:white}.cloud nav .on{background:#e5efeb;color:#
   audio.addEventListener('error',()=>{if(source)status('Garso šaltinis nepasiekiamas. Pabandyk vietinį MP3 failą.');update()});
   // Form input must not drive the map's movement keys.
   for(const name of ['keydown','keyup','keypress'])panel.addEventListener(name,e=>{e.stopPropagation();if(e.key==='Escape')show(false)});
-  // Optional private deep link. Fragments are not sent to the Pages server.
-  // Remove it immediately and require a deliberate play click.
-  const hash=new URLSearchParams(location.hash.slice(1)),initial=hash.get('music');
-  if(initial){
-    try{let uri=new URL(initial);if(uri.protocol==='https:'){input.value=uri.href;el('musicTrack').textContent=uri.searchParams.get('filename')||'Paruošta muzikos nuoroda';show(true)}}
-    catch(e){}
-    history.replaceState(null,'',location.pathname+location.search);
-  }
+  // Clear legacy audio fragments without retaining a private address.
+  if(new URLSearchParams(location.hash.slice(1)).has("music"))history.replaceState(null,"",location.pathname+location.search);
   update();
 })();
 </script>
@@ -3601,7 +3595,7 @@ module.exports = GZheader;
    message.textContent=err.message || String(err);
    retry.type='button';retry.textContent='Bandyti dar kartą';
    retry.style.cssText='padding:12px 18px;border-radius:10px;background:#1d3736;color:white;font-weight:bold';
-   retry.onclick=()=>{const url=new URL(location.href);url.searchParams.set('retry',Date.now().toString());location.replace(url.href)};
+   retry.onclick=()=>location.reload();
    panel.append(title,message,retry);el.append(panel);
    console.error('V01 loader:',err);
  };
