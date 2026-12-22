@@ -39,6 +39,14 @@ map_Kd textures/tunnelWall.jpg
 newmtl tunnelCeil
 Kd 0.7176470588235294 0.7176470588235294 0.6784313725490196
 
+newmtl portalConcrete
+Kd 1 1 1
+map_Kd textures/portalConcrete.jpg
+
+newmtl portalCap
+Kd 1 1 1
+map_Kd textures/portalCap.jpg
+
 newmtl stairs
 Kd 1 1 1
 map_Kd textures/stairs.jpg
@@ -162,6 +170,126 @@ Kd 0.4666666666666667 0.4666666666666667 0.43529411764705883
 newmtl smoke
 Kd 0.596078431372549 0.6196078431372549 0.6235294117647059
 
+newmtl maximaCladding
+Kd 0.7725490196078432 0.7568627450980392 0.6823529411764706
+
+newmtl maximaBrown
+Kd 0.4392156862745098 0.3058823529411765 0.24313725490196078
+
+newmtl maximaBlue
+Kd 0.1411764705882353 0.23137254901960785 0.5254901960784314
+
+newmtl maximaRed
+Kd 0.6784313725490196 0.20392156862745098 0.17647058823529413
+
+newmtl panelWall
+Kd 1 1 1
+map_Kd textures/panelWall.jpg
+
+newmtl panelJoint
+Kd 0.7764705882352941 0.7490196078431373 0.6901960784313725
+
+newmtl panelBase
+Kd 0.5254901960784314 0.2823529411764706 0.1843137254901961
+
+newmtl balconySlab
+Kd 0.5882352941176471 0.5647058823529412 0.5098039215686274
+
+newmtl balconyPattern
+Kd 1 1 1
+map_Kd textures/balconyPattern.jpg
+
+newmtl balconyGlazing
+Kd 0.4666666666666667 0.5215686274509804 0.5098039215686274
+
+newmtl balconyDark
+Kd 0.2980392156862745 0.33725490196078434 0.3254901960784314
+
+newmtl balconyLight
+Kd 0.7215686274509804 0.7490196078431373 0.7294117647058823
+
 newmtl ikiGreen
-Kd 0.19215686274509805 0.5019607843137255 0.27450980392156865
+Kd 0.4392156862745098 0.6784313725490196 0.32941176470588235
+
+newmtl ikiGreenDark
+Kd 0.2627450980392157 0.5529411764705883 0.27450980392156865
+
+newmtl ikiSilver
+Kd 0.6627450980392157 0.7098039215686275 0.6941176470588235
+
+newmtl ikiSignWhite
+Kd 0.8862745098039215 0.8941176470588236 0.8431372549019608
+
+newmtl ikiEntry
+Kd 0.27058823529411763 0.3411764705882353 0.3254901960784314
+
+newmtl mono_sk_roof
+Kd 1 1 1
+map_Kd textures/mono_sk_roof.jpg
+
+newmtl mono_m_hush
+Kd 1 1 1
+map_Kd textures/mono_m_hush.jpg
+
+newmtl mono_m_band
+Kd 1 1 1
+map_Kd textures/mono_m_band.jpg
+
+newmtl mono_m_cap
+Kd 1 1 1
+map_Kd textures/mono_m_cap.jpg
+
+newmtl mono_m_grit
+Kd 1 1 1
+map_Kd textures/mono_m_grit.jpg
+
+newmtl mono_m_soft
+Kd 1 1 1
+map_Kd textures/mono_m_soft.jpg
+
+newmtl mono_m_twin
+Kd 1 1 1
+map_Kd textures/mono_m_twin.jpg
+
+newmtl mono_m_tech
+Kd 1 1 1
+map_Kd textures/mono_m_tech.jpg
+
+newmtl mono_m_spine
+Kd 1 1 1
+map_Kd textures/mono_m_spine.jpg
+
+newmtl mono_m_single
+Kd 1 1 1
+map_Kd textures/mono_m_single.jpg
+
+newmtl mono_m_wing
+Kd 1 1 1
+map_Kd textures/mono_m_wing.jpg
+
+newmtl mono_m_dark
+Kd 1 1 1
+map_Kd textures/mono_m_dark.jpg
+
+newmtl mono_m_smoke
+Kd 1 1 1
+map_Kd textures/mono_m_smoke.jpg
+
+newmtl mono_m_ecru
+Kd 1 1 1
+map_Kd textures/mono_m_ecru.jpg
+
+newmtl mono_m_wood
+Kd 1 1 1
+map_Kd textures/mono_m_wood.jpg
+
+newmtl mono_m_rust
+Kd 1 1 1
+map_Kd textures/mono_m_rust.jpg
+
+newmtl mono_section
+Kd 0.5372549019607843 0.5372549019607843 0.5137254901960784
+
+newmtl mono_foundation
+Kd 0.396078431372549 0.3843137254901961 0.34509803921568627
 

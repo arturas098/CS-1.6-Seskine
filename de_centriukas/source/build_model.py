@@ -56,7 +56,7 @@ for q,at in official:
   if gap.area>4:builds.append((gap,{},str(at['OBJECTID']),'GRPK'))
 # arrays per object; triangles indexed with material index in each mesh.
 meshes=[]
-COL={'ground':'#726c55','side':'#625c4e','road':'#545652','parking':'#5d605c','wall':'#ded8c9','roof':'#969590','roofpart':'#b8b8b0','bridge':'#999e9c','rail':'#d7d4ca','tunnel':'#777872','tunnelWall':'#a16142','tunnelCeil':'#b7b7ad','stairs':'#777a74'}
+COL={'ground':'#726c55','side':'#625c4e','road':'#545652','parking':'#5d605c','wall':'#ded8c9','roof':'#969590','roofpart':'#b8b8b0','bridge':'#999e9c','rail':'#d7d4ca','tunnel':'#777872','tunnelWall':'#a16142','tunnelCeil':'#b7b7ad','portalConcrete':'#b5b1a7','portalCap':'#c3c0b7','stairs':'#777a74'}
 def mesh(name,cat,verts,inds,group=None):
  if not inds:return
  meshes.append({'name':name,'cat':cat,'group':group,'color':COL[cat],'p':base64.b64encode(np.array(verts,np.float32).tobytes()).decode(),'i':base64.b64encode(np.array(inds,np.uint32).tobytes()).decode()})
@@ -88,7 +88,17 @@ def path(w):return LineString(ways[str(w)]['xy'])
 tunnel=path(108318992); stair_ids=[108318993,945742625,340993388];stairs=[path(i) for i in stair_ids]; stair_w=4.2
 tun_shape=tunnel.buffer(2.15,cap_style=2).intersection(B)
 stair_shapes=[s.buffer(stair_w/2,cap_style=2).intersection(B) for s in stairs]
-holes=unary_union(stair_shapes)
+lower_ends=[]
+for stair in stairs:
+ a,b=stair.coords[0],stair.coords[-1]
+ lower_ends.append(a if tunnel.distance(Point(a))<tunnel.distance(Point(b)) else b)
+landings=unary_union([Point(p).buffer(2.48,quad_segs=8) for p in lower_ends]).intersection(B)
+holes=unary_union([*stair_shapes,landings])
+# Broad central square staircase replaces the terrain rise between 28 and 26.
+def opx(x,y):return np.array([cx+(x/1226-.5)*W,cy-(y/838-.5)*H])
+pla_lo=opx(501,271);pla_hi=opx(480,250);pla_line=LineString([pla_lo,pla_hi]);pla_width=10.6
+pla_shape=pla_line.buffer(pla_width/2,cap_style=2).intersection(B)
+holes=unary_union([holes,pla_shape])
 # Terrain 1.8m lattice, exact red crop; open all three stairs, clipped exactly.
 Nx=math.ceil(W/2);Ny=math.ceil(H/2);xs=np.linspace(bb[0],bb[2],Nx+1);ys=np.linspace(bb[1],bb[3],Ny+1);X,Y=np.meshgrid(xs,ys);hs=sample(g,X.ravel(),Y.ravel()).reshape(X.shape)-BASE
 # Bridge DTM may include deck returns: use interpolation from road grade outside deck.
@@ -191,18 +201,24 @@ for s,sh in zip(stairs,stair_shapes):
  a,b=s.coords[0],s.coords[-1]; 
  if tunnel.distance(Point(a))<tunnel.distance(Point(b)):a,b=b,a
  entry_heights.append(height(*a));stdefs.append((a,b,sh))
-floor=float(min(entry_heights)-3.15);ceil=floor+2.55
+floor=float(min(entry_heights)-3.15);ceil=floor+3.05
 print('stairs',entry_heights,'floor ABS',floor+BASE,flush=True)
 # joint corridor shape includes bottom stair landings; walls omit opening cross sections at stair termini.
 # floor corridor + stairs with collision as a single union.
-tunall=unary_union([tun_shape,*stair_shapes]).buffer(.015).intersection(B)
+tunall=unary_union([tun_shape,*stair_shapes,landings]).buffer(.015).intersection(B)
+# Floor and clear volume extend to the bottom landings, not across the stair entrances.
+landing_floor=landings.difference(tun_shape)
+surf('Perėjos aikštelės','tunnel',landing_floor,flat(floor),'tunnel')
 surf('Požeminės perėjos grindys','tunnel',tun_shape,flat(floor),'tunnel')
 surf('Požeminės perėjos lubos','tunnelCeil',tun_shape,flat(ceil),'tunnel')
 # only long walls of tunnel, leave both ends open.
 for side in [-1,1]:
  ln=tunnel.parallel_offset(2.15*side if side>0 else 2.15,'left' if side>0 else 'right')
  for l in ([ln] if ln.geom_type=='LineString' else ln.geoms):
-  q=l.buffer(.14,cap_style=2);prism('Požeminės perėjos sienos',q,flat(floor),flat(ceil),'tunnel','tunnelWall','tunnelWall')
+  q=l.buffer(.14,cap_style=2).difference(landings.buffer(.025)).difference(unary_union(stair_shapes).buffer(.015));prism('Požeminės perėjos sienos',q,flat(floor),flat(ceil),'tunnel','tunnelWall','tunnelWall')
+# Line exposed landing retaining edges without closing any of the connected stair mouths.
+edge=landings.boundary.buffer(.115,cap_style=2).difference(landings).difference(tun_shape.buffer(.16)).difference(unary_union(stair_shapes).buffer(.16))
+prism('Perėjos aikštelės apdaila',edge,flat(floor-.05),lambda x,y:max(ceil,height(x,y)+.12),'tunnel','tunnelWall','portalConcrete')
 stairdata=[]
 for i,(a,b,sh) in enumerate(stdefs):
  line=LineString([a,b]);length=line.length;top=height(*a)
@@ -218,8 +234,29 @@ for i,(a,b,sh) in enumerate(stdefs):
    prism('Laiptų pakopos briauna',wall,flat(z-(top-floor)/nsteps),flat(z),'tunnel','stairs','stairs')
  for sign in [-1,1]:
   side=LineString([np.array(a)+nn*2.12*sign,np.array(b)+nn*2.12*sign]).buffer(.16,cap_style=2).intersection(B)
-  prism('Laiptų atraminė siena',side,sf,lambda x,y:max(height(x,y),sf(x,y)+.3),'tunnel','tunnelWall','rail')
+  side=side.difference(tun_shape.buffer(.045)).difference(landings.buffer(.08))
+  # Solid concrete coping above grade and salmon tiled retaining face, like the IKI portal.
+  def coping(x,y):return max(height(x,y)+.72,sf(x,y)+.92)
+  def seam(x,y):return max(sf(x,y)+.15,coping(x,y)-.86)
+  prism('Laiptų atraminė siena',side,sf,seam,'tunnel','tunnelWall','portalConcrete')
+  prism('Laiptų betoninis parapetas',side,seam,lambda x,y:coping(x,y)-.095,'tunnel','portalConcrete','portalConcrete')
+  cap=side.buffer(.046,join_style=2).difference(tun_shape.buffer(.075)).difference(landings.buffer(.09)).intersection(B)
+  prism('Laiptų parapeto kepurė',cap,lambda x,y:coping(x,y)-.095,coping,'tunnel','portalCap','portalCap')
  stairdata.append({'a':local(a),'b':local(b),'top':round(top,3),'floor':round(floor,3),'poly':[coords(p) for p in polys(sh)]})
+# Full-width central staircase, inferred from terrain change and orthophoto.
+pla_top=height(*pla_hi);pla_bottom=height(*pla_lo);pla_rise=pla_top-pla_bottom
+pu=(pla_hi-pla_lo)/pla_line.length;pn=np.array([-pu[1],pu[0]])
+# Put risers across the entire modelled passage rather than leaving a sloping terrain mound.
+npla=max(2,int(round(abs(pla_rise)/.17)))
+for i in range(npla):
+ a=pla_lo+pu*pla_line.length*i/npla;b=pla_lo+pu*pla_line.length*(i+1)/npla
+ y=pla_bottom+pla_rise*(i+1)/npla
+ shape=Polygon([a+pn*pla_width/2,b+pn*pla_width/2,b-pn*pla_width/2,a-pn*pla_width/2]).intersection(B)
+ surf('Aikštės platūs laiptai','stairs',shape,flat(y),'plazaSteps')
+ if i>=0:
+  vs=[*local(a+pn*pla_width/2),*local(a-pn*pla_width/2)]
+  prism('Aikštės pakopos briauna',LineString([a+pn*pla_width/2,a-pn*pla_width/2]).buffer(.015,cap_style=2),flat(min(y,y-pla_rise/npla)),flat(max(y,y-pla_rise/npla)),'plazaSteps','stairs','stairs')
+plaza_steps={'a':local(pla_lo),'b':local(pla_hi),'bottom':pla_bottom,'top':pla_top,'width_m':pla_width,'nsteps':npla,'geometry':[coords(q) for q in polys(pla_shape)],'status':'approximate orthophoto and LiDAR stair geometry'}
 # Roof height extraction: surface cells within eroded footprint; robust percentile and coherent elevated patches.
 records=[];collisions=[]
 def roof_cells(p):
@@ -270,17 +307,19 @@ for p,t,id,src in builds:
 detail_env=globals().copy()
 exec(compile(open('detail_model.py').read(),'detail_model.py','exec'),detail_env)
 for key in ('detail_meta','obstacles','ramp_meta','textures','texture_specs','mesh_uv'):globals()[key]=detail_env[key]
+# Import only exterior visual monoliths from the previous project.
+exec(compile(open('monolith_model.py').read(),'monolith_model.py','exec'),globals().copy())
 # Crop photo for optional ortho overlay; same boundary exactly.
 ortho=Image.open('source/ortho.png').convert('RGB');bounds=((bb[0]-579875)*4,(6065375-bb[3])*4,(bb[2]-579875)*4,(6065375-bb[1])*4)
 im=ortho.transform((1226,838),Image.Transform.EXTENT,bounds,Image.Resampling.BICUBIC);im.save('output/ortho_2024.jpg',quality=82)
 points=Z['point_sample'];points=points[(points[:,0]>=bb[0])&(points[:,0]<=bb[2])&(points[:,1]>=bb[1])&(points[:,1]<=bb[3])];points=np.column_stack([points[:,0]-cx,points[:,2]-BASE,cy-points[:,1]]).astype(np.float32)
 # Use playable geometry incl holes, not arbitrary bounding rectangle.
 records.sort(key=lambda r:r['address'])
-meta={'name':'de_centriukas v0.1','bounds_lks94':bb,'width_m':W,'height_m':H,'origin_lks94':[cx,cy],'vertical_datum_base_m':BASE,'playable':[coords(q) for q in polys(P)],'buildings':records,'roads':roadprops,'tunnel':{'centerline':[local(q) for q in tunnel.coords],'shape':[coords(q) for q in polys(tun_shape)],'walkable':[coords(q) for q in polys(tunall)],'floor':round(floor,3),'ceiling':round(ceil,3),'stairs':stairdata,'source':'OSM centreline and steps; dimensions and floor provisional'},'bridge':{'poly':[coords(q) for q in polys(deck)],'a':local(bridge.coords[0]),'b':local(bridge.coords[-1]),'hA':deckA,'hB':deckB,'source':'OSM bridge centreline with GRPK approach endpoints, LiDAR DSM deck, assumed width'},'ground_grid':{'nx':Nx+1,'ny':Ny+1,'p':base64.b64encode(hs.astype(np.float32).tobytes()).decode()},'points':len(points),'sources':['GRPK official building/road geometries','OpenStreetMap contributors (ODbL): address/footprints, underpass, bridge','Vilnius 2024 orthophoto','Vilnius LiDAR four LAS tiles'],'details':detail_meta,'obstacles':obstacles,'ramp':ramp_meta,'revision':'V01 · December wet winter','building_count':len(records),'roof_parts':sum(len(r['roof_patches']) for r in records)}
+meta={'name':'de_centriukas v0.1','bounds_lks94':bb,'width_m':W,'height_m':H,'origin_lks94':[cx,cy],'vertical_datum_base_m':BASE,'playable':[coords(q) for q in polys(P)],'buildings':records,'roads':roadprops,'tunnel':{'centerline':[local(q) for q in tunnel.coords],'shape':[coords(q) for q in polys(tun_shape)],'walkable':[coords(q) for q in polys(tunall)],'floor':round(floor,3),'ceiling':round(ceil,3),'stairs':stairdata,'landings':[coords(q) for q in polys(landings)],'source':'OSM centreline and steps; dimensions and floor provisional'},'bridge':{'poly':[coords(q) for q in polys(deck)],'a':local(bridge.coords[0]),'b':local(bridge.coords[-1]),'hA':deckA,'hB':deckB,'source':'OSM bridge centreline with GRPK approach endpoints, LiDAR DSM deck, assumed width'},'ground_grid':{'nx':Nx+1,'ny':Ny+1,'p':base64.b64encode(hs.astype(np.float32).tobytes()).decode()},'points':len(points),'sources':['GRPK official building/road geometries','OpenStreetMap contributors (ODbL): address/footprints, underpass, bridge','Vilnius 2024 orthophoto','Vilnius LiDAR four LAS tiles'],'details':detail_meta,'obstacles':obstacles,'ramp':ramp_meta,'plaza_steps':plaza_steps,'revision':'V01 · winter / monoliths and passage','building_count':len(records),'roof_parts':sum(len(r['roof_patches']) for r in records)}
 json.dump({k:v for k,v in meta.items() if k!='ground_grid'},open('output/map_metadata.json','w'),ensure_ascii=False,indent=2)
 json.dump(records,open('output/buildings_by_address.json','w'),ensure_ascii=False,indent=2)
 for m0 in meshes:
- if m0['cat'] in texture_specs:
+ if m0['cat'] in texture_specs and 'uv' not in m0:
   pp=np.frombuffer(base64.b64decode(m0['p']),np.float32).reshape(-1,3);ii=np.frombuffer(base64.b64decode(m0['i']),np.uint32).reshape(-1,3);m0['uv']=base64.b64encode(mesh_uv(pp,ii,m0['cat']).tobytes()).decode()
 data={'meta':meta,'meshes':meshes,'pointData':base64.b64encode(points.tobytes()).decode(),'ortho':base64.b64encode(open('output/ortho_2024.jpg','rb').read()).decode(),'textures':textures,'textureSpecs':texture_specs}
 json.dump(data,open('output/viewer_data.json','w'),ensure_ascii=False,separators=(',',':'))
@@ -291,7 +330,7 @@ with open('output/de_centriukas_v01.obj','w') as f:
   f.write('o '+m['name'].replace(' ','_')+'\nusemtl '+m['cat']+'\n')
   pos=np.frombuffer(base64.b64decode(m['p']),np.float32).reshape(-1,3)
   inds=np.frombuffer(base64.b64decode(m['i']),np.uint32).reshape(-1,3)+n
-  np.savetxt(f,pos,fmt='v %.4f %.4f %.4f');uv=mesh_uv(pos,inds-n,m['cat']);np.savetxt(f,uv,fmt='vt %.4f %.4f');np.savetxt(f,np.repeat(inds,2,axis=1),fmt='f %d/%d %d/%d %d/%d');n+=len(pos)
+  np.savetxt(f,pos,fmt='v %.4f %.4f %.4f');uv=np.frombuffer(base64.b64decode(m['uv']),np.float32).reshape(-1,2) if 'uv' in m else mesh_uv(pos,inds-n,m['cat']);np.savetxt(f,uv,fmt='vt %.4f %.4f');np.savetxt(f,np.repeat(inds,2,axis=1),fmt='f %d/%d %d/%d %d/%d');n+=len(pos)
 with open('output/de_centriukas_v01.mtl','w') as f:
  for k,h in COL.items():
   f.write('newmtl '+k+'\nKd '+('1 1 1' if k in texture_specs else ' '.join(str(int(h[i:i+2],16)/255) for i in (1,3,5)))+'\n'+('map_Kd textures/'+k+'.jpg\n' if k in texture_specs else '')+'\n')

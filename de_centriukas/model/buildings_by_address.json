@@ -780,8 +780,8 @@
     "inside_playable": false,
     "open_canopy": false,
     "area_m2": 469.93,
-    "facade": "concrete / render, provisional",
-    "facade_status": "procedural reference-based; patchable by address"
+    "facade": "MAXIMA X retail front: light horizontal cladding, dark brown lower frontage, opaque display glazing, horizontal canopy and sign; reference-based approximation",
+    "facade_status": "visual reference from user; closed commercial volume"
   },
   {
     "id": "B228113225",
@@ -961,7 +961,7 @@
     "inside_playable": false,
     "open_canopy": false,
     "area_m2": 487.28,
-    "facade": "concrete / render, provisional",
+    "facade": "late Soviet precast concrete, panel joints, projecting enclosed balconies, mixed light and dark window frames; approximate reference-based arrangement",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -1058,7 +1058,7 @@
     "inside_playable": false,
     "open_canopy": false,
     "area_m2": 309.22,
-    "facade": "concrete / render, provisional",
+    "facade": "late Soviet precast concrete, panel joints, projecting enclosed balconies, mixed light and dark window frames; approximate reference-based arrangement",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -1235,7 +1235,7 @@
     "inside_playable": false,
     "open_canopy": false,
     "area_m2": 735.35,
-    "facade": "concrete / render, provisional",
+    "facade": "late Soviet precast concrete, panel joints, projecting enclosed balconies, mixed light and dark window frames; approximate reference-based arrangement",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -1341,7 +1341,7 @@
     "inside_playable": false,
     "open_canopy": false,
     "area_m2": 19.21,
-    "facade": "concrete / render, provisional",
+    "facade": "late Soviet precast concrete, panel joints, projecting enclosed balconies, mixed light and dark window frames; approximate reference-based arrangement",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -5090,8 +5090,8 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 3441.49,
-    "facade": "red brick / white-grey frames / dark plinth",
-    "facade_status": "procedural reference-based; patchable by address"
+    "facade": "IKI parking frontage: silver ribbed cladding, green upper panel band, brick lower wall and stylized roof logo; photo-based approximation",
+    "facade_status": "visual reference from user; closed commercial volume"
   },
   {
     "id": "B62292809",
@@ -5110,33 +5110,54 @@
       [
         [
           [
-            -52.698,
-            -133.73
+            -68.84,
+            -137.251
           ],
           [
-            -69.32,
-            -136.479
+            -67.106,
+            -136.962
           ],
           [
-            -68.798,
+            -57.244,
+            -135.316
+          ],
+          [
+            -56.485,
+            -135.19
+          ],
+          [
+            -55.156,
+            -134.968
+          ],
+          [
+            -51.999,
+            -134.441
+          ],
+          [
+            -51.132,
             -139.637
           ],
           [
-            -51.721,
+            -68.442,
             -139.637
           ]
         ]
       ]
     ],
     "center": [
-      -60.521,
-      -138.058
+      -59.04862152609711,
+      -137.6550729588634
     ],
     "inside_playable": false,
     "open_canopy": false,
-    "area_m2": 77.41,
-    "facade": "concrete / render, provisional",
-    "facade_status": "procedural reference-based; patchable by address"
+    "area_m2": 65.62,
+    "facade": "Imported exterior template: original de_seskine V03; fitted to approximate footprint and LiDAR height",
+    "monolith": {
+      "source": "de_seskine V03 exterior mesh",
+      "full_overview": false,
+      "cut_to_red_boundary": true,
+      "read_only": true
+    }
   },
   {
     "id": "B62293691",
@@ -5401,7 +5422,7 @@
     "inside_playable": false,
     "open_canopy": false,
     "area_m2": 644.49,
-    "facade": "concrete / render, provisional",
+    "facade": "late Soviet precast concrete, panel joints, projecting enclosed balconies, mixed light and dark window frames; approximate reference-based arrangement",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -5421,49 +5442,162 @@
       [
         [
           [
-            -198.586,
-            7.959
+            -211.018,
+            3.423
           ],
           [
-            -199.219,
-            12.707
+            -211.511,
+            6.936
           ],
           [
-            -190.517,
-            13.867
+            -211.689,
+            8.198
           ],
           [
-            -192.613,
-            29.585
+            -211.823,
+            9.159
           ],
           [
-            -204.268,
-            28.031
+            -211.85,
+            9.351
           ],
           [
-            -204.268,
-            -0.602
+            -212.016,
+            10.531
           ],
           [
-            -194.127,
-            0.751
+            -212.621,
+            14.84
           ],
           [
-            -194.97,
-            8.441
+            -205.951,
+            15.776
+          ],
+          [
+            -206.3,
+            18.262
+          ],
+          [
+            -206.4,
+            18.971
+          ],
+          [
+            -206.506,
+            19.728
+          ],
+          [
+            -208.235,
+            19.486
+          ],
+          [
+            -208.79,
+            23.438
+          ],
+          [
+            -209.345,
+            27.39
+          ],
+          [
+            -207.615,
+            27.632
+          ],
+          [
+            -197.778,
+            29.013
+          ],
+          [
+            -197.021,
+            29.12
+          ],
+          [
+            -195.695,
+            29.306
+          ],
+          [
+            -192.547,
+            29.748
+          ],
+          [
+            -191.437,
+            21.844
+          ],
+          [
+            -190.763,
+            17.041
+          ],
+          [
+            -190.327,
+            13.94
+          ],
+          [
+            -195.295,
+            13.242
+          ],
+          [
+            -196.997,
+            13.003
+          ],
+          [
+            -196.62,
+            10.314
+          ],
+          [
+            -196.442,
+            9.051
+          ],
+          [
+            -194.96,
+            9.259
+          ],
+          [
+            -194.741,
+            9.29
+          ],
+          [
+            -194.713,
+            9.294
+          ],
+          [
+            -194.158,
+            5.342
+          ],
+          [
+            -193.604,
+            1.39
+          ],
+          [
+            -200.564,
+            0.413
+          ],
+          [
+            -205.928,
+            -0.34
+          ],
+          [
+            -207.253,
+            -0.526
+          ],
+          [
+            -210.402,
+            -0.968
           ]
         ]
       ]
     ],
     "center": [
-      -197.864,
-      20.949
+      -201.47416627183256,
+      14.389739009630855
     ],
     "inside_playable": false,
     "open_canopy": false,
-    "area_m2": 304.98,
-    "facade": "concrete / render, provisional",
-    "facade_status": "procedural reference-based; patchable by address"
+    "area_m2": 479.84,
+    "facade": "Imported exterior template: original de_seskine V03; fitted to approximate footprint and LiDAR height",
+    "monolith": {
+      "source": "de_seskine V03 exterior mesh",
+      "full_overview": true,
+      "cut_to_red_boundary": false,
+      "read_only": true
+    }
   },
   {
     "id": "B96855075",
@@ -5659,7 +5793,7 @@
     "inside_playable": false,
     "open_canopy": false,
     "area_m2": 645.39,
-    "facade": "concrete / render, provisional",
+    "facade": "late Soviet precast concrete, panel joints, projecting enclosed balconies, mixed light and dark window frames; approximate reference-based arrangement",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -5772,7 +5906,7 @@
     "inside_playable": false,
     "open_canopy": false,
     "area_m2": 518.21,
-    "facade": "concrete / render, provisional",
+    "facade": "late Soviet precast concrete, panel joints, projecting enclosed balconies, mixed light and dark window frames; approximate reference-based arrangement",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -5841,7 +5975,7 @@
     "inside_playable": false,
     "open_canopy": false,
     "area_m2": 47.98,
-    "facade": "concrete / render, provisional",
+    "facade": "late Soviet precast concrete, panel joints, projecting enclosed balconies, mixed light and dark window frames; approximate reference-based arrangement",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -5856,105 +5990,98 @@
     "roof_abs_m": 208.21,
     "ground_abs_m": 168.04,
     "roof_quality": "LiDAR",
-    "roof_patches": [
-      {
-        "id": "B62292814_roof_1",
-        "height_abs_m": 212.22,
-        "rise_m": 4.01,
-        "geometry": [
-          [
-            [
-              [
-                85.534,
-                135.233
-              ],
-              [
-                88.034,
-                135.233
-              ],
-              [
-                88.034,
-                135.733
-              ],
-              [
-                89.534,
-                135.733
-              ],
-              [
-                89.534,
-                134.733
-              ],
-              [
-                90.534,
-                134.733
-              ],
-              [
-                90.534,
-                135.233
-              ],
-              [
-                93.534,
-                135.233
-              ],
-              [
-                93.534,
-                139.637
-              ],
-              [
-                85.848,
-                139.637
-              ]
-            ]
-          ]
-        ]
-      }
-    ],
+    "roof_patches": [],
     "geometry": [
       [
         [
           [
-            94.345,
-            134.917
+            79.04,
+            136.349
           ],
           [
-            94.328,
-            139.192
+            79.04,
+            137.611
           ],
           [
-            101.315,
-            139.219
+            79.04,
+            138.572
           ],
           [
-            101.314,
+            79.04,
+            138.764
+          ],
+          [
+            79.04,
             139.637
           ],
           [
-            79.252,
+            94.401,
             139.637
           ],
           [
-            79.301,
-            126.959
+            94.401,
+            137.608
           ],
           [
-            96.243,
-            127.025
+            94.4,
+            136.345
           ],
           [
-            96.441,
-            134.926
+            95.911,
+            136.345
+          ],
+          [
+            96.135,
+            136.345
+          ],
+          [
+            96.163,
+            136.345
+          ],
+          [
+            96.162,
+            132.393
+          ],
+          [
+            96.161,
+            128.441
+          ],
+          [
+            89.066,
+            128.442
+          ],
+          [
+            83.598,
+            128.444
+          ],
+          [
+            82.248,
+            128.444
+          ],
+          [
+            79.038,
+            128.445
+          ],
+          [
+            79.039,
+            132.836
           ]
         ]
       ]
     ],
     "center": [
-      87.813,
-      130.971
+      87.36148585114546,
+      133.9167158283493
     ],
     "inside_playable": false,
     "open_canopy": false,
-    "area_m2": 209.36,
-    "facade": "concrete / render, provisional",
-    "facade_status": "procedural reference-based; patchable by address"
+    "area_m2": 185.89,
+    "facade": "Imported exterior template: original de_seskine V03; fitted to approximate footprint and LiDAR height",
+    "monolith": {
+      "source": "de_seskine V03 exterior mesh",
+      "full_overview": false,
+      "cut_to_red_boundary": true,
+      "read_only": true
+    }
   }
 ]

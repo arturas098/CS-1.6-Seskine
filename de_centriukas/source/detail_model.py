@@ -40,18 +40,24 @@ def recshape(r):
  return unary_union([Polygon([(cx+x,cy-z) for x,z in p[0]], [[(cx+x,cy-z) for x,z in h] for h in p[1:]]) for p in r['geometry']])
 record_shapes={r['id']:recshape(r) for r in records}
 struct=unary_union([q for id,q in record_shapes.items() if id!='B667418893'])
+residential={'B228113225','B98435658','B228113228','B108409484','B98435664','B96855075','B96855062','B62958014'}
+COL.update({'maximaCladding':'#c5c1ae','maximaBrown':'#704e3e','maximaBlue':'#243b86','maximaRed':'#ad342d','panelWall':'#a09787','panelJoint':'#c6bfb0','panelBase':'#86482f','balconySlab':'#969082','balconyPattern':'#8c8170','balconyGlazing':'#778582','balconyDark':'#4c5653','balconyLight':'#b8bfba'})
 oldcenter={'B107365607','B667418896','B228113227','B108319006','B29286504','B62293691'}
 glazed={'B62380614','B108352965','B107365618','B1382942590'}
 for m0 in meshes:
  if m0['group'] in oldcenter and m0['cat']=='wall':m0.update(cat='brick',color=COL['brick'])
  elif m0['group'] in glazed and m0['cat']=='wall':m0.update(cat='glass2',color=COL['glass2'])
+ elif m0['group']=='B320530702' and m0['cat']=='wall':m0.update(cat='brickDark',color=COL['brickDark'])
+ elif m0['group'] in residential and m0['cat']=='wall':m0.update(cat='panelWall',color=COL['panelWall'])
  elif m0['group'] in record_shapes and m0['cat']=='wall':m0.update(cat='concrete',color=COL['concrete'])
  if m0['group'] in oldcenter|glazed and m0['cat'] in ('roof','roofpart'):m0.update(cat='roofDark',color=COL['roofDark'])
 for r in records:
  id=r['id'];q=record_shapes[id];roof=r['roof_abs_m']-BASE;base=r['ground_abs_m']-BASE;h=roof-base;old=id in oldcenter;new=id in glazed
+ if id in {'B62305918','B62292809','B62292814','B320530702','B29286504'}:continue
  if id=='B667418893' or h<2.1:continue
  if old:r['facade']='red brick / white-grey frames / dark plinth'
  elif new:r['facade']='modern glazed curtain wall'
+ elif id in residential:r['facade']='late Soviet precast concrete, panel joints, projecting enclosed balconies, mixed light and dark window frames; approximate reference-based arrangement'
  else:r['facade']='concrete / render, provisional'
  r['facade_status']='procedural reference-based; patchable by address'
  levels=max(1,int(round(h/(3.1 if h>12 else 3.25))))
@@ -69,6 +75,53 @@ for r in records:
     if old:
      panel(aa,bb,max(base-.45,min(height(*a),height(*b))-.15),base+.45,'plinth',id,'Dark foundation strip',.09)
      panel(aa,bb,roof-.19,roof+.06,'brickDark',id,'Brick cornice',.14)
+    if id in residential:
+     # Panel seam grid and dark reddish-brown base. Balcony and stairwell rhythm is
+     # an architectural approximation of the supplied exterior reference, not a surveyed entry layout.
+     base_h=min(.95,max(.5,h/levels*.3));panel(aa,bb,max(base-.45,min(height(*a),height(*b))-.15),base+base_h,'panelBase',id,'Brown apartment plinth',.12)
+     ncol=max(1,int(round(L/3.05)));spacing=L/ncol;fh=h/levels
+     if L<2.1:continue
+     for k in range(levels):
+      y0=base+k*fh;y1=y0+fh
+      panel(aa+n*.035,bb+n*.035,y1-.044,y1+.025,'panelJoint',id,'Horizontal panel joints',.055)
+      for j in range(ncol):
+       mid=aa+u*(j+.5)*spacing;nw=min(spacing*.68,2.1)
+       if nw<.65:continue
+       if j>0:
+        q0=aa+u*j*spacing+n*.022;panel(q0-u*.025,q0+u*.025,y0+.05,y1-.04,'panelJoint',id,'Vertical panel joints',.045)
+       # Stacked protruding balcony bays on the reference-style long facades.
+       is_balc=(L>=8.5 and ncol>=3 and (j==0 or j==ncol-1 or (j%4==2 and ncol>=6))) or (5.0<L<8.5 and ncol>=2 and j==0)
+       clear=B.buffer(-.10).contains(Point(mid+n*1.03))
+       ax0=[u[0],0,-u[1]]
+       if is_balc and clear:
+        # Keep balcony geometry separate from the building volume. Glazing is deliberately opaque.
+        bw=min(spacing*.88,2.65);depth=.86
+        cube(p3(mid+n*.40,y0+base_h*.30+.12),(bw,.22,depth),'balconySlab',id,'Projecting balcony slab',ax0)
+        f0=mid+n*(depth-.015);lo=y0+.27;hi=min(y1-.21,lo+2.35)
+        panel(f0-u*bw/2,f0+u*bw/2,lo,lo+.72,'balconyPattern',id,'Textured balcony apron',.12)
+        panel(f0-u*bw/2,f0+u*bw/2,lo+.72,hi,'frame',id,'Balcony framing',.115)
+        gl=['balconyGlazing','balconyDark','balconyLight','glass2'][(k*7+j*3+len(id))%4]
+        for j0 in range(3):
+         c0=f0+u*bw*((j0+.5)/3-.5)+n*.06
+         panel(c0-u*(bw/6-.035),c0+u*(bw/6-.035),lo+.79,hi-.07,gl,id,'Mixed balcony glazing',.055)
+        for side in (-1,1):
+         end=mid+u*bw/2*side
+         panel(end,end+n*depth,lo,lo+.72,'balconyPattern',id,'Balcony end panels',.11)
+         panel(end+n*.07,end+n*(depth-.03),lo+.72,hi,'balconyDark' if (k+j)%4==0 else 'balconyGlazing',id,'Balcony side glazing',.08)
+        continue
+       # Distinct apartment and narrow stairwell window bays, decorative closed surfaces.
+       ww=nw if j%5!=3 else nw*.46
+       bot=y0+fh*.32;top0=y0+fh*.77
+       if k==0:bot=max(bot,base+base_h+.15)
+       A=mid-u*ww/2;B1=mid+u*ww/2
+       panel(A,B1,bot-.05,top0+.05,'white',id,'White apartment frames',.10)
+       panel(A+u*.06+n*.065,B1-u*.06+n*.065,bot,top0,'glass2' if (j+k)%6==0 else 'window',id,'Apartment window glazing',.05)
+       if ww>1:panel(mid-u*.028+n*.095,mid+u*.028+n*.095,bot,top0,'white',id,'Apartment window divider',.045)
+       if k==0 and j%5==3 and L>12:
+        C0=mid+n*.04
+        panel(C0-u*.59,C0+u*.59,y0+.02,min(y1-.15,y0+2.05),'charcoal',id,'Closed decorative lobby facade',.12)
+        cube(p3(C0+n*.25,min(y1-.05,y0+2.18)),(1.7,.15,.65),'balconySlab',id,'Entry canopy detail',ax0)
+     continue
     if new:
      ncol=max(1,int(L/1.48));pitchx=L/ncol
      for k in range(levels):
@@ -100,24 +153,100 @@ for r in records:
        for jj in range(1,5):
         bar=A+u*ww*jj/5+n*.135;panel(bar-u*.012,bar+u*.012,bottom,top,'darkMetal',id,'Protective grilles',.027)
        panel(A+n*.135,B1+n*.135,(bottom+top)/2-.02,(bottom+top)/2+.02,'darkMetal',id,'Protective grilles',.03)
-iki=record_shapes['B29286504'];target=Point(px(743,555));edges=[]
+# MAXIMA X, Dūkštų g. 1. Its visible front is a retail facade, not an apartment block.
+mxid='B320530702';mxr=next(r for r in records if r['id']==mxid);mxq=record_shapes[mxid]
+mxbase=mxr['ground_abs_m']-BASE;mxroof=mxr['roof_abs_m']-BASE;mxh=mxroof-mxbase
+mxr['facade']='MAXIMA X retail front: light horizontal cladding, dark brown lower frontage, opaque display glazing, horizontal canopy and sign; reference-based approximation'
+mxr['facade_status']='visual reference from user; closed commercial volume'
+front=[]
+for p0 in polys(mxq):
+ for a,b in zip(p0.exterior.coords[:-1],p0.exterior.coords[1:]):
+  a,b=np.array(a),np.array(b);d0=b-a;L=np.linalg.norm(d0)
+  if L<1.6:continue
+  u=unit(d0);n=np.array([-u[1],u[0]])
+  if p0.contains(Point((a+b)/2+n*.08)):n=-n
+  if not B.buffer(-.15).contains(Point((a+b)/2)):continue
+  aa=a+n*.065;bb=b+n*.065;toplo=mxbase+mxh*.40
+  panel(aa,bb,toplo,mxroof-.12,'maximaCladding',mxid,'Cream retail cladding',.14)
+  for yy in np.arange(toplo+.78,mxroof-.2,.82):panel(aa+n*.08,bb+n*.08,yy-.018,yy+.018,'maximaBrown',mxid,'Horizontal cladding seam',.028)
+  for j in np.arange(2.5,L,4.0):
+   C=aa+u*j+n*.08;panel(C-u*.014,C+u*.014,toplo,mxroof-.12,'maximaBrown',mxid,'Vertical cladding seam',.026)
+  score=np.dot(n,unit(np.array([cx,cy])-(a+b)/2))*L
+  front.append((score,a,b,u,n))
+_,a,b,u,n=max(front,key=lambda x:x[0]);L=np.linalg.norm(b-a);ax0=[u[0],0,-u[1]]
+# Arrange the glazed frontage and a projecting awning on the visually exposed facade.
+if np.dot(u,np.array([1.,0.]))<0:a,b=b,a;u=-u;ax0=[u[0],0,-u[1]]
+aa=a+u*(L*.46)+n*.16;bb=b-u*.45+n*.16;mid=(aa+bb)/2
+panel(aa,bb,mxbase+.10,mxbase+mxh*.36,'window',mxid,'Dark display glazing',.10)
+for j in np.linspace(0,1,7):
+ C=aa+(bb-aa)*j+n*.10;panel(C-u*.035,C+u*.035,mxbase+.1,mxbase+mxh*.36,'darkMetal',mxid,'Display glazing framework',.065)
+cube(p3(mid+n*.42,mxbase+mxh*.40),(np.linalg.norm(bb-aa)+.6,.33,1.05),'maximaBrown',mxid,'Brown front canopy',ax0)
+# Left-side brown vertical cladding strip.
+panel(a+n*.12,a+u*1.35+n*.12,mxbase-.12,mxroof+.16,'maximaBrown',mxid,'Brown corner feature',.19)
+# Original simple block-letter version of the storefront name; no Street View image embedded.
+atlas={'M':['10001','11011','10101','10101','10001','10001','10001'],'A':['01110','10001','10001','11111','10001','10001','10001'],'X':['10001','10001','01010','00100','01010','10001','10001'],'I':['111','010','010','010','010','010','111']}
+letter_center=a+u*L*.71+n*.25
+# Front text direction flipped if outward-facing normal requires it.
+if np.cross(np.r_[u,0],np.r_[n,0])[2]<0:u=-u
+for k,ch in enumerate('MAXIMA'):
+ for row,pattern in enumerate(atlas[ch]):
+  for j,on in enumerate(pattern):
+   if on=='1':
+    point=letter_center+u*((k-2.5)*.81+(j-(len(pattern)-1)/2)*.13)
+    yy=mxbase+mxh*.72+(.39-row*.13)
+    panel(point-u*.059,point+u*.059,yy-.059,yy+.059,'maximaRed' if ch=='X' else 'maximaBlue',mxid,'MAXIMA storefront lettering',.065)
+# IKI parking-facing facade: original materials based on user's photograph.
+ikiid='B29286504';iki=record_shapes[ikiid];r0=next(r for r in records if r['id']==ikiid)
+base0=r0['ground_abs_m']-BASE;roof0=r0['roof_abs_m']-BASE
+COL.update({'ikiGreen':'#70ad54','ikiGreenDark':'#438d46','ikiSilver':'#a9b5b1','ikiSignWhite':'#e2e4d7','ikiEntry':'#455753'})
+r0['facade']='IKI parking frontage: silver ribbed cladding, green upper panel band, brick lower wall and stylized roof logo; photo-based approximation'
+r0['facade_status']='visual reference from user; closed commercial volume'
+target=Point(px(743,555));edges=[]
 for p0 in polys(iki):
  for aa,bb1 in zip(p0.exterior.coords[:-1],p0.exterior.coords[1:]):
-  l=LineString([aa,bb1])
-  if l.length>=4.0:edges.append((l.distance(target),np.array(aa),np.array(bb1),p0))
-_,aa,bb1,pp=min(edges,key=lambda v:v[0]);u0=unit(bb1-aa);n0=np.array([-u0[1],u0[0]]);mid=(aa+bb1)/2
-if pp.contains(Point(mid+n0*.1)):n0=-n0
-g0=height(*mid);r0=next(r for r in records if r['id']=='B29286504');h0=min(r0['roof_abs_m']-BASE-.8,g0+3.0)
-mid+=n0*.24
-COL['ikiGreen']='#318046'
-panel(mid-u0*1.95,mid+u0*1.95,h0-.61,h0+.61,'ikiGreen','B29286504','IKI parking entrance sign',.19)
+  aa,bb1=np.array(aa),np.array(bb1);L=np.linalg.norm(bb1-aa)
+  if L<2:continue
+  u0=unit(bb1-aa);n0=np.array([-u0[1],u0[0]]);mid=(aa+bb1)/2
+  if p0.contains(Point(mid+n0*.1)):n0=-n0
+  if np.dot(n0,unit(np.array(target.coords[0])-mid))<.45:continue
+  edges.append((L,aa,bb1,u0,n0,mid))
+  # Follow the upper LiDAR parcel where it reaches this facade.
+  top0=roof0
+  for patch in r0['roof_patches']:
+   pq=unary_union([Polygon([(cx+x,cy-z) for x,z in pg[0]]) for pg in patch['geometry']])
+   if pq.distance(Point(mid))<4.2 and pq.area>80:top0=max(top0,patch['height_abs_m']-BASE)
+  lo=base0+2.55;hi=top0-.13
+  if hi-lo<.25:continue
+  aa1=aa+n0*.10;bb2=bb1+n0*.10
+  panel(aa1,bb2,lo,hi,'ikiSilver',ikiid,'Silver corrugated retail panel',.18)
+  for yy in np.arange(lo+.12,hi-.04,.20):panel(aa1+n0*.1,bb2+n0*.1,yy-.018,yy+.018,'concrete',ikiid,'Metal cladding ribs',.035)
+  if L>10:
+   # Green panels towards one end of the facade with pale upper portions.
+   st=aa+u0*L*.12+n0*.235;en=aa+u0*L*.57+n0*.235
+   panel(st,en,lo+.18,hi-.16,'ikiGreen',ikiid,'Green retail fascia',.09)
+   panel(st+n0*.055,en+n0*.055,hi-.74,hi-.16,'ikiSignWhite',ikiid,'Light upper fascia',.035)
+   for jj in np.linspace(0,1,7):
+    C=st+(en-st)*jj+n0*.06;panel(C-u0*.035,C+u0*.035,lo+.18,hi-.16,'ikiGreenDark',ikiid,'Fascia panel joins',.05)
+   st=aa+u0*L*.16+n0*.13;en=aa+u0*L*.86+n0*.13
+   panel(st,en,base0+.12,base0+2.36,'ikiEntry',ikiid,'Opaque retail storefront',.16)
+   for jj in np.linspace(0,1,max(3,int(L/2.5))):
+    C=st+(en-st)*jj+n0*.085;panel(C-u0*.028,C+u0*.028,base0+.12,base0+2.36,'frame',ikiid,'Storefront frames',.05)
+   panel(aa+n0*.16,bb1+n0*.16,base0+2.39,base0+2.58,'brickDark',ikiid,'Brick storefront trim',.24)
+# White raised sign box with green original block lettering, readable on both sides.
+_,aa,bb1,u0,n0,mid=max(edges,key=lambda v:v[0]);ax=[u0[0],0,-u0[1]]
+logo=mid-n0*2.7+u0*3.4;logo_base=roof0+2.3
+cube(p3(logo,logo_base+.24),(2.65,.48,1.8),'concrete',ikiid,'Roof sign support',ax)
+cube(p3(logo,logo_base+1.52),(3.10,2.1,1.12),'ikiSignWhite',ikiid,'White IKI roof sign',ax)
 glyph={'I':['111','010','010','010','010','010','111'],'K':['10001','10010','10100','11000','10100','10010','10001']}
-for k,ch in enumerate('IKI'):
- for j,row in enumerate(glyph[ch]):
-  for i,on in enumerate(row):
-   if on=='1':
-    point=mid+u0*((k-1)*1.1+(i-(len(row)-1)/2)*.13)+n0*.115
-    panel(point-u0*.058,point+u0*.058,h0+(.36-j*.12)-.052,h0+(.36-j*.12)+.052,'white','B29286504','IKI sign letters',.03)
+for sg in (-1,1):
+ uu=u0*sg
+ for k,ch in enumerate('IKI'):
+  for j,row in enumerate(glyph[ch]):
+   for i,on in enumerate(row):
+    if on=='1':
+     point=logo+uu*((k-1)*.86+(i-(len(row)-1)/2)*.15)+n0*sg*.58
+     yy=logo_base+1.52+.49-j*.16
+     panel(point-uu*.069,point+uu*.069,yy-.075,yy+.075,'ikiGreenDark',ikiid,'IKI roof lettering',.033)
 # Uniform parking and its curb, plus paved central public space traced from ortho.
 # Diffuse materials distinguish sidewalk, asphalt, bicycle path, lawn/soil.
 plaza=poly_px([(214,409),(273,397),(300,404),(432,391),(460,354),(500,330),(517,298),(552,300),(621,337),(663,354),(721,338),(767,342),(875,340),(891,363),(908,409),(881,420),(771,420),(760,440),(743,490),(745,604),(762,630),(786,666),(765,686),(600,704),(575,693),(575,653),(577,579),(571,486),(537,456),(513,431),(491,407),(457,411),(373,429),(358,452),(204,462)])
@@ -234,10 +363,10 @@ for i in np.arange(2.4,tunnel.length-3,3.4):
 for j,(a0,b0,sh0) in enumerate(stdefs):
  a0,b0=np.array(a0),np.array(b0);u0=unit(b0-a0);n0=np.array([-u0[1],u0[0]]);h0=height(*a0)
  for sign in [-1,1]:
-  A=p3(a0+n0*1.92*sign,h0+.83);B0=p3(b0+n0*1.92*sign,floor+.83)
+  A=p3(a0+n0*1.77*sign,h0+.79);end=b0-u0*2.7;B0=p3(end+n0*1.77*sign,floor+(.79+2.7*(h0-floor)/np.linalg.norm(b0-a0)))
   rod(A,B0,.035,'darkMetal','tunnel','Stair handrail')
   for t0 in np.linspace(.08,.94,8):
-   C=A*(1-t0)+B0*t0;rod(C,C-[0,.68,0],.022,'darkMetal','tunnel','Rail bracket')
+   C=A*(1-t0)+B0*t0;rod(C,C+p3(n0*.23*sign,-.10)-p3([0,0],0),.022,'darkMetal','tunnel','Wall-mounted rail bracket')
 # Canvas market roofs: fitted gabled segments, steel frame, counters and flower pots.
 # Two canopy arms trace the white roofs visible on orthophoto; no closed solid shell.
 def tent_segment(a0,b0,wd,group='B667418893'):
@@ -312,7 +441,7 @@ detail_meta['bus']={'center':local(bp0),'smoke_origin':(bc-ax*6.25+[0,.68,0]).to
 # Bare deciduous trees from mapped nodes, plus documented center tree bays.
 tree_points=[np.array(n0['xy']) for n0 in osm['nodes'] if n0['tags'].get('natural')=='tree' and B.buffer(-1).contains(Point(n0['xy']))]
 tree_points=[px(*p) for p in [(295,283),(341,269),(316,309),(228,337),(227,378),(425,186),(477,172),(512,185),(671,369),(711,364),(791,410),(816,414),(847,417),(421,515),(436,545),(386,542),(394,576),(455,584),(290,581),(338,654),(386,664),(461,664),(922,497),(936,580),(928,633),(725,21),(1019,163),(1061,207),(1085,359),(1144,444)]]+sorted(tree_points,key=lambda p:np.linalg.norm(p-px(520,440)))
-tree_locations=[];hard=unary_union([struct.buffer(.8),road_union.buffer(.7),parking_union,holes.buffer(.5),garden,ramp_line.buffer(2),deck])
+tree_locations=[];hard=unary_union([struct.buffer(.8),market_shape.buffer(2.2),road_union.buffer(.7),parking_union,holes.buffer(.5),garden,ramp_line.buffer(2),deck])
 # Allow central grass bays even where broad paved trace overlaps the tree.
 for pp in tree_points:
  if hard.contains(Point(pp)) or any(np.linalg.norm(pp-e)<3.2 for e in tree_locations):continue
@@ -354,14 +483,21 @@ for p0 in [(512,365),(602,381),(608,404),(634,395),(580,446),(562,449),(480,411)
 detail_meta['environment']={'bare_trees':len(tree_locations),'snow_piles':snowcount,'puddles':puddlecount,'palette':'December reference photos; damp brick, muted vegetation, overcast'}
 for (cat,group,name),(v,i) in detail_batches.items():mesh(name,cat,v,i,group)
 # Generate seamless original surface maps, no Google imagery or private photos embedded.
-texture_specs={'brick':[2.0,1.05,'wall'],'brickDark':[2.0,1.05,'wall'],'concrete':[3.0,3.0,'auto'],'ground':[7,7,'horizontal'],'road':[5,5,'horizontal'],'parking':[5,5,'horizontal'],'pave':[3.0,3.0,'horizontal'],'cycle':[5,5,'horizontal'],'tile':[2.4,2.4,'wall'],'tunnelWall':[2.4,2.4,'wall'],'tunnel':[2.4,2.4,'horizontal'],'stairs':[2.4,2.4,'horizontal'],'roofDark':[4,4,'horizontal'],'soil':[4,4,'horizontal'],'grass':[4,4,'horizontal'],'canopy':[3,3,'horizontal'],'glass2':[2,3,'wall']}
+texture_specs={'portalConcrete':[3,3,'wall'],'portalCap':[3,3,'auto'],'panelWall':[3.0,2.75,'wall'],'balconyPattern':[2.0,.72,'wall'],'brick':[2.0,1.05,'wall'],'brickDark':[2.0,1.05,'wall'],'concrete':[3.0,3.0,'auto'],'ground':[7,7,'horizontal'],'road':[5,5,'horizontal'],'parking':[5,5,'horizontal'],'pave':[3.0,3.0,'horizontal'],'cycle':[5,5,'horizontal'],'tile':[2.4,2.4,'wall'],'tunnelWall':[2.4,2.4,'wall'],'tunnel':[2.4,2.4,'horizontal'],'stairs':[2.4,2.4,'horizontal'],'roofDark':[4,4,'horizontal'],'soil':[4,4,'horizontal'],'grass':[4,4,'horizontal'],'canopy':[3,3,'horizontal'],'glass2':[2,3,'wall']}
 textures={};Path('output/textures').mkdir(exist_ok=True)
 nr=np.random.default_rng(42)
 for cat,(sx,sy,mode0) in texture_specs.items():
  N=192;c0=np.array([int(COL[cat][j:j+2],16) for j in (1,3,5)],dtype=float);baseim=np.zeros((N,N,3),float)+c0
  noise=nr.normal(0,1,(N,N));lo=ndi.gaussian_filter(noise,7,mode='wrap');hi=ndi.gaussian_filter(noise,.65,mode='wrap');baseim+=((hi*7)+(lo*75))[...,None]
  im0=Image.fromarray(np.uint8(np.clip(baseim,0,255)));draw=ImageDraw.Draw(im0)
- if cat in ('brick','brickDark'):
+ if cat=='panelWall':
+  for j in range(1000):
+   x0,y0=nr.integers(0,N,2);c=tuple(np.clip(c0+nr.normal(0,12),0,255).astype(int));draw.point((int(x0),int(y0)),fill=c)
+ elif cat=='balconyPattern':
+  for x0 in range(-10,N,16):
+   for y0 in range(-10,N,32):
+    draw.polygon([(x0,y0+16),(x0+8,y0),(x0+16,y0+16),(x0+8,y0+32)],outline='#b7ad9c')
+ elif cat in ('brick','brickDark'):
   rows=15;cols=8
   for row in range(rows):
    yy=round(row*N/rows);ye=round((row+1)*N/rows);off=N/cols/2*(row%2)
