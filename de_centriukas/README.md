@@ -28,3 +28,5 @@
 - [Google Drive V01](https://drive.google.com/drive/folders/1eKcJsaieqn_ipXLyZvazgufpY29p8jJq) – HTML, OBJ, MTL, metaduomenys, duomenų paruošimo kodas ir LiDAR grid; ankstesni nesumažinti LAZ.
 
 - [Šeškinės centro vizija ir veiksmų planas](https://vilnius.lt/rest/assets/5efa7f11-e203-4366-a88a-31a2f5d8c3d9), p. 14–15 ir 24–25: fontanas, perėja, rampa. Street View naudotas kaip vizualinis orientyras, nuotraukų tekstūros neperkopijuotos.
+
+**GitHub Pages:** V01 žiemos revizija, modelio archyvas ir atskiri peržiūros duomenys paskelbti tame pačiame `de_centriukas` kataloge.
