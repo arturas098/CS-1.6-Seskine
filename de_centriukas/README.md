@@ -19,3 +19,6 @@
 - [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL: 2026-12-22 gauta ištrauka, adresai, pastatai, keliai, viadukas ir perėja. Šaltinio ištrauka pateikiama archyve.
 - [Vilniaus pastatų administravimas](https://opencity.idvilnius.lt/gis/rest/services/Pastatai/Pastatu_administravimas/MapServer), adresai ir statybos metai.
 - [Google Drive V01](https://drive.google.com/drive/folders/1eKcJsaieqn_ipXLyZvazgufpY29p8jJq) – HTML, OBJ, MTL, metaduomenys, duomenų paruošimo kodas ir LiDAR grid; ankstesni nesumažinti LAZ.
+
+## Patikra
+Galutinis HTML Git blob: `44d740d72cbff0ff1d05e96683ba75377989ea75`. Drive HTML MD5: `5bb6be9d1c71a40dbb2171517f5e97ed`. V01 archyvas MD5: `81ffc83be4a4949cb37e11795002b489`.
