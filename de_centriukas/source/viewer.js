@@ -46,7 +46,10 @@ let mode='orbit',angle=.92,pitch=.83,span=395,center=new T.Vector3(0,13,0),selec
 let player={x:0,z:0,y:0,level:'ground'},yaw=0,look=0,keys={};let meshes=[],can,renderer,cpu=false,ctx,rw,rh,lastRender=0,photoPixels=null,mouseDown=null;
 const scene=new T.Scene(),group=new T.Group(),boundGroup=new T.Group(),pointGroup=new T.Group();scene.add(group,boundGroup,pointGroup);
 const ortho=new T.OrthographicCamera(-1,1,1,-1,.1,2200),eye=new T.PerspectiveCamera(72,1,.08,1200);
-scene.add(new T.HemisphereLight(0xe0e5e7,0xa39e91,2.1));let sun=new T.DirectionalLight(0xe4e5e3,.8);sun.position.set(-170,230,-100);scene.add(sun);
+// Cold overcast sky, softened low winter sun and a little aerial perspective.
+scene.add(new T.HemisphereLight(0xeaf0f6,0xc3bcae,2.35));
+let sun=new T.DirectionalLight(0xffefd9,1.26);sun.position.set(-144,240,184);scene.add(sun);
+scene.fog=new T.FogExp2(0xcfd6d9,0);
 let materialMaps={},sampleMaps={};for(let [cat,src] of Object.entries(data.textures||{})){
  let img=new Image(),url='data:image/jpeg;base64,'+src,texture=new T.TextureLoader().load(url,()=>{texture.colorSpace=T.SRGBColorSpace;texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.anisotropy=4;dirty=true});
  texture.colorSpace=T.SRGBColorSpace;texture.wrapS=texture.wrapT=T.RepeatWrapping;materialMaps[cat]=texture;
@@ -55,22 +58,139 @@ let materialMaps={},sampleMaps={};for(let [cat,src] of Object.entries(data.textu
 let photoTex=new T.TextureLoader().load('data:image/jpeg;base64,'+data.ortho,()=>{photoTex.colorSpace=T.SRGBColorSpace;dirty=true});photoTex.colorSpace=T.SRGBColorSpace;
 let photoImage=new Image();photoImage.onload=()=>{let c=document.createElement('canvas');c.width=photoImage.width;c.height=photoImage.height;let x=c.getContext('2d');x.drawImage(photoImage,0,0);photoPixels={w:c.width,h:c.height,p:x.getImageData(0,0,c.width,c.height).data};dirty=true};photoImage.src='data:image/jpeg;base64,'+data.ortho;
 for(let d of data.meshes){const p=decode(d.p,Float32Array),i=decode(d.i,Uint32Array),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(new T.BufferAttribute(i,1));g.computeVertexNormals();let uv=new Float32Array(p.length/3*2);for(let k=0;k<p.length/3;k++){uv[k*2]=(p[k*3]+wx)/(2*wx);uv[k*2+1]=(wz-p[k*3+2])/(2*wz)}if(d.uv)uv=decode(d.uv,Float32Array);g.setAttribute('uv',new T.BufferAttribute(uv,2));
- let mat=new T.MeshStandardMaterial({color:materialMaps[d.cat]?'#ffffff':d.color,map:materialMaps[d.cat]||null,roughness:d.cat==='puddle'?.17:['road','parking','pave','glass','glass2','window'].includes(d.cat)?.64:.91,metalness:['metal','darkMetal','puddle'].includes(d.cat)?.18:0,emissive:d.cat==='light'?'#77766b':d.cat==='busSign'?'#7d6015':'#000000',side:T.DoubleSide}),obj=new T.Mesh(g,mat);obj.userData=d;group.add(obj);let c=parseInt(d.color.slice(1),16);g.computeBoundingBox();let bounds=g.boundingBox;meshes.push({d,p,i,uv,obj,mat,bounds,RGB:[c>>16,(c>>8)&255,c&255]});}
+ let mat=new T.MeshStandardMaterial({transparent:d.cat==='shelterGlass',opacity:d.cat==='shelterGlass'?.44:1,depthWrite:d.cat!=='shelterGlass',color:materialMaps[d.cat]?'#ffffff':d.color,map:materialMaps[d.cat]||null,roughness:d.cat==='puddle'?.17:['road','parking','pave','glass','glass2','window'].includes(d.cat)?.64:.91,metalness:['metal','darkMetal','puddle'].includes(d.cat)?.18:0,emissive:d.cat==='light'?'#77766b':d.cat==='busSign'?'#7d6015':'#000000',side:T.DoubleSide}),obj=new T.Mesh(g,mat);obj.userData=d;group.add(obj);let c=parseInt(d.color.slice(1),16);g.computeBoundingBox();let bounds=g.boundingBox;meshes.push({d,p,i,uv,obj,mat,bounds,RGB:[c>>16,(c>>8)&255,c&255]});}
 const photoMat=new T.MeshBasicMaterial({map:photoTex,side:T.DoubleSide});
 let cloud=decode(data.pointData,Float32Array),pg=new T.BufferGeometry(),colors=new Float32Array(cloud.length);function ramp(y){let u=clamp((y-6)/40,0,1);if(u<.5)return [0.18+u*1.25,.52+u*.8,.62-u*.45];return [.81+(u-.5)*.37,.92-(u-.5)*.65,.40-(u-.5)*.38]}
 for(let i=0;i<cloud.length;i+=3)colors.set(ramp(cloud[i+1]),i);pg.setAttribute('position',new T.BufferAttribute(cloud,3));pg.setAttribute('color',new T.BufferAttribute(colors,3));pointGroup.add(new T.Points(pg,new T.PointsMaterial({vertexColors:true,size:1.55,sizeAttenuation:false})));
 const lineRecords=[];
 function line(r,color,raise=.28){let pts=[];for(let j=0;j<r.length;j++){let a=r[j],b=r[(j+1)%r.length],n=M.max(1,M.ceil(M.hypot(b[0]-a[0],b[1]-a[1])/2));for(let k=0;k<n;k++){let x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;pts.push(new T.Vector3(x,ground(x,z)+raise,z));}}pts.push(pts[0].clone());let obj=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color,depthTest:false,transparent:true,opacity:.91}));obj.renderOrder=10;boundGroup.add(obj);lineRecords.push({pts,color})}
 line([[-wx,-wz],[wx,-wz],[wx,wz],[-wx,wz]],'#c44236');for(let p of m.playable)for(let r of p)line(r,'#e5bf16',.38);
-try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(M.min(devicePixelRatio,1.75));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor(0,0);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-280,right:280,top:280,bottom:-280,near:1,far:760});sun.shadow.bias=-.0002;sun.shadow.normalBias=.18;for(let o of meshes){o.obj.castShadow=!!o.d.group&&o.d.group!=='tunnel';o.obj.receiveShadow=true}can=renderer.domElement;}
+// The model is static. Bake contact shading once from its actual outlines. A
+// single-channel texture for the whole site keeps this independent of screen size.
+function contactMap(){
+ const w=1536,h=M.round(w*wz/wx),scale=w/(2*wx);
+ const paint=document.createElement('canvas'),out=document.createElement('canvas');
+ paint.width=out.width=w;paint.height=out.height=h;
+ const pen=paint.getContext('2d'),mix=out.getContext('2d',{willReadFrequently:true});
+ pen.setTransform(scale,0,0,scale,w/2,h/2);pen.lineJoin='round';pen.lineCap='round';
+ function cover(loops,opacity,pad=0){
+  pen.beginPath();for(let path of loops){if(!path.length)continue;pen.moveTo(...path[0]);for(let i=1;i<path.length;i++)pen.lineTo(...path[i]);pen.closePath()}
+  pen.globalAlpha=opacity;pen.fill('evenodd');if(pad){pen.lineWidth=2*pad;pen.stroke()}
+ }
+ for(const b of m.buildings)for(const p of b.geometry)cover(p,b.open_canopy?.32:.93,b.open_canopy?0:.14);
+ for(const o of m.obstacles||[])cover(o.poly,.80,o.id==='tree trunk'?.32:.18);
+ // Cast a soft footprint under each bench from its slat geometry.
+ for(const o of meshes)if(o.d.cat==='benchWood'&&o.d.name==='Slatted bench seat')
+  for(let i=0;i+23<o.p.length;i+=24)cover([[0,1,5,4].map(j=>[o.p[i+j*3],o.p[i+j*3+2]])],.48,.13);
+ mix.fillStyle='white';mix.fillRect(0,0,w,h);
+ if('filter' in mix){
+  for(const [radius,strength] of [[2.3,.51],[.48,.6]]){mix.filter='blur('+(scale*radius)+'px)';mix.globalAlpha=strength;mix.drawImage(paint,0,0)}
+ }else{mix.globalAlpha=.5;mix.shadowBlur=scale*2;mix.shadowColor='black';mix.drawImage(paint,0,0)}
+ const raw=mix.getImageData(0,0,w,h).data,red=new Uint8Array(w*h);
+ for(let i=0;i<red.length;i++)red[i]=raw[i*4];
+ const web2=renderer.capabilities.isWebGL2,tex=new T.DataTexture(red,w,h,web2?T.RedFormat:T.LuminanceFormat);
+ tex.channel=1;tex.generateMipmaps=web2;tex.magFilter=T.LinearFilter;
+ tex.minFilter=web2?T.LinearMipmapLinearFilter:T.LinearFilter;tex.needsUpdate=true;
+ return tex
+}
+// A faint, view-dependent winter sky reflection, with no second camera or
+// network textures. The dark opaque glazing still masks all closed interiors.
+function reflectSky(shader){
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+  vec3 eyeRay = isOrthographic ? vec3(0.,0.,1.) : normalize(vViewPosition);
+  vec3 reflected = reflect(-eyeRay,normal);
+  float skyline = dot(reflected,viewMatrix[1].xyz);
+  float grazing = 1.0 - clamp(dot(eyeRay,normal),0.,1.);
+  float skyMix = smoothstep(-.08,.14,skyline);
+  vec3 skyColour = mix(vec3(.062,.075,.079),vec3(.62,.705,.78),skyMix);
+  outgoingLight = mix(outgoingLight,skyColour,.093+.25*grazing*grazing);
+  #include <opaque_fragment>`);
+}
+// Analytic falloff follows the existing fluorescent fixtures, independent of
+// the number of lights, with a fade to daylight at the actual ceiling edges.
+function lightPassage(shader){
+ const a=t.centerline[0],b=t.centerline[1],axis=new T.Vector2(b[0]-a[0],b[1]-a[1]);
+ shader.uniforms.passageAxis={value:new T.Vector4(a[0],a[1],axis.x/axis.length(),axis.y/axis.length())};
+ shader.uniforms.passageExtent={value:new T.Vector3(axis.length(),t.floor,t.ceiling)};
+ shader.vertexShader='varying vec3 passagePos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n passagePos = position;');
+ shader.fragmentShader='varying vec3 passagePos; uniform vec4 passageAxis; uniform vec3 passageExtent;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  vec2 offsetXZ = passagePos.xz-passageAxis.xy;
+  float s = dot(offsetXZ,passageAxis.zw);
+  float side = abs(dot(offsetXZ,vec2(-passageAxis.w,passageAxis.z)));
+  float inHall = smoothstep(-.15,3.8,min(s,passageExtent.x-s))*(1.-smoothstep(2.07,2.4,side));
+  float dx = max(0.,abs(mod(s-1.3+1.95,3.9)-1.95)-.58);
+  float dy = max(0.,passageExtent.z-passagePos.y);
+  float dist2 = dx*dx + side*side + dy*dy;
+  float atCorner = smoothstep(1.25,2.12,side)*(1.-smoothstep(.0,.68,min(dy,passagePos.y-passageExtent.y)));
+  vec3 inc = vec3(.90,.95,1.0) * (.58-.29*atCorner) + vec3(2.68,2.63,2.45)/(1.0+dist2*.48);
+  outgoingLight = mix(outgoingLight, outgoingLight*inc + vec3(.052,.047,.034)/(1.0+dist2*1.35),inHall);
+  #include <opaque_fragment>`);
+}
+// A small, repeatable cloud panorama for the walking camera. Its horizon
+// stays level as the visitor looks up and down. No remote skybox assets.
+function winterSky(){
+ const w=512,h=256,pixels=new Uint8Array(w*h*4);
+ let seed=54381;const rand=()=>((seed=M.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5;
+ const cloud=new Float32Array(w*h);
+ for(let [cols,rows,weight] of [[10,10,21],[24,24,14],[56,40,9],[128,96,5],[256,180,3]]){
+  const grid=Float32Array.from({length:cols*(rows+1)},rand);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const u=x*cols/w,v=y*rows/h,i=M.floor(u),j=M.floor(v),a=j*cols+i,b=j*cols+(i+1)%cols;
+   const f=(u-i)**2*(3-2*(u-i)),g=(v-j)**2*(3-2*(v-j));
+   cloud[y*w+x]+=weight*((grid[a]*(1-f)+grid[b]*f)*(1-g)+(grid[a+cols]*(1-f)+grid[b+cols]*f)*g)
+  }
+ }
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const t=(y/h-.5)*2,above=clamp(t*2.15,0,1),below=clamp(-t*12,0,1),i=y*w+x;
+  const n=cloud[i]*clamp(t*9,0,1)*clamp((1-t)*5,0,1);
+  pixels.set([230-37*above-69*below+n,234-30*above-70*below+n,235-24*above-77*below+n,255],i*4)
+ }
+ const tex=new T.DataTexture(pixels,w,h);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping;
+ tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true;
+ const dome=new T.Mesh(new T.SphereGeometry(600,48,20),new T.MeshBasicMaterial({map:tex,side:T.BackSide,depthWrite:false,fog:false}));
+ dome.renderOrder=900;dome.frustumCulled=false;dome.visible=false;scene.add(dome);return dome
+}
+let skyDome=null;
+function shadeExterior(){
+ const contact=contactMap();
+ const groundMats=new Set(['ground','road','lane','parking','pave','cycle','soil','grass','squarePaving','squareBand','leafLitter','puddle','curb','snow']);
+ const glassMats=new Set(['glass','glass2','window','ikiEntry','balconyGlazing','puddle']);
+ for(const {obj,mat,d,p} of meshes){
+  obj.castShadow=!!d.group&&d.group!=='tunnel';obj.receiveShadow=true;
+  const grade=!d.group&&groundMats.has(d.cat);
+  mat.flatShading=!grade&&d.group!=='trees'&&d.cat!=='bark'&&d.cat!=='twig';
+  if(grade){
+   let uv1=new Float32Array(p.length/3*2);
+   for(let j=0,k=0;j<p.length;j+=3){uv1[k++]=.5+p[j]/(2*wx);uv1[k++]=.5+p[j+2]/(2*wz)}
+   obj.geometry.setAttribute('uv1',new T.BufferAttribute(uv1,2));mat.aoMap=contact;
+  }
+  if(d.group==='tunnel'){
+   if(d.cat==='light')mat.emissive.set('#fffde6');
+   else mat.onBeforeCompile=lightPassage;
+  }else if(glassMats.has(d.cat)){mat.roughness=d.cat==='puddle'?.23:.39;mat.onBeforeCompile=reflectSky}
+  if(d.cat==='frame'&&d.group!=='tunnel')mat.emissive.set('#575d60');
+  if(['brick','salmonRender','towerRed'].includes(d.cat)){mat.emissive.set('#572d24');mat.emissiveMap=mat.map}
+  if(d.cat.startsWith('sign_')){mat.emissive.set('#646464');mat.emissiveMap=mat.map}
+ }
+}
+
+try{
+ renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(M.min(devicePixelRatio,1.75));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor(0,0);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ Object.assign(sun.shadow.camera,{left:-255,right:255,top:238,bottom:-238,near:1,far:620});
+ sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00016;sun.shadow.normalBias=.17;
+ shadeExterior();skyDome=winterSky();can=renderer.domElement;
+}
 catch(e){cpu=true;can=document.createElement('canvas');ctx=can.getContext('2d',{alpha:true});console.warn('CPU 3D',e)}
 $('viewport').replaceChildren(can);
 function setupCamera(){if(mode==='walk'){eye.aspect=W/H;eye.updateProjectionMatrix();eye.position.set(player.x,player.y+1.7,player.z);eye.rotation.order='YXZ';eye.rotation.set(look,-yaw,0);eye.updateMatrixWorld();return eye}
  let ar=W/H;ortho.left=-span*ar/2;ortho.right=span*ar/2;ortho.top=span/2;ortho.bottom=-span/2;ortho.updateProjectionMatrix();let p=mode==='plan'?M.PI/2-.0001:pitch,a=mode==='plan'?0:angle;ortho.position.copy(center).add(new T.Vector3(M.sin(a)*M.cos(p),M.sin(p),M.cos(a)*M.cos(p)).multiplyScalar(700));ortho.up.set(0,1,0);ortho.lookAt(center);ortho.updateMatrixWorld();return ortho}
-function visible(o){
+function visible(o,full=false){
  if(mode==='gallery')return o.d.group===mono?.id;
- if(mode==='walk'&&o.bounds){let b=o.bounds,distX=M.max(b.min.x-player.x,player.x-b.max.x,0),distZ=M.max(b.min.z-player.z,player.z-b.max.z,0);if(M.hypot(distX,distZ)>140)return false}
- return (showBuildings||!o.d.group||['bridge','tunnel','ramp','bus','stop','fountain','trees','plazaSteps'].includes(o.d.group))&&(!photo||mode==='walk'||o.d.cat==='ground'||o.d.cat==='side'||['bridge','tunnel','ramp'].includes(o.d.group)||selected===o.d.group)}
+ if(mode==='walk'&&!full&&o.bounds){let b=o.bounds,distX=M.max(b.min.x-player.x,player.x-b.max.x,0),distZ=M.max(b.min.z-player.z,player.z-b.max.z,0);if(M.hypot(distX,distZ)>140)return false}
+ return (showBuildings||!o.d.group||['bridge','tunnel','ramp','bus','stop','fountain','trees','plazaSteps','parkedCars','street'].includes(o.d.group))&&(!photo||mode==='walk'||o.d.cat==='ground'||o.d.cat==='side'||['bridge','tunnel','ramp'].includes(o.d.group)||selected===o.d.group)}
 function screenProject(v,cam){let q=v.clone().project(cam);return [(q.x+1)*W/2,(1-q.y)*H/2,q.z]}
 function updateUI(cam){$('n').style.transform='rotate('+angle+'rad)';let l=[1,2,5,10,20,50,100,200].filter(i=>i*H/span<112).pop()||1;$('meter').textContent=l+' m';$('scale').style.width=l*H/span+'px';$('stats').textContent=mode==='lidar'?m.points.toLocaleString('lt-LT')+' LiDAR taškų':M.round(m.width_m)+' × '+M.round(m.height_m)+' m · '+m.building_count+' tūriai'+(cpu?' · CPU':'');
  for(let p of pins){let pos=screenProject(p.pos,cam);p.el.hidden=!showTags||mode==='walk'||mode==='lidar'||mode==='gallery'||!!selected||pos[0]<10||pos[0]>W-10||pos[1]<70||pos[1]>H-55;p.el.style.left=pos[0]+'px';p.el.style.top=pos[1]+'px'}
@@ -79,12 +199,25 @@ function updateUI(cam){$('n').style.transform='rotate('+angle+'rad)';let l=[1,2,
 const smokeGroup=new T.Group();scene.add(smokeGroup);let smokeInfo=m.details?.bus;let smokeParticles=[];
 if(smokeInfo){let c=document.createElement('canvas');c.width=c.height=64;let g=c.getContext('2d'),r=g.createRadialGradient(32,32,1,32,32,31);r.addColorStop(0,'rgba(164,171,172,.35)');r.addColorStop(.4,'rgba(167,174,175,.22)');r.addColorStop(1,'rgba(170,175,177,0)');g.fillStyle=r;g.fillRect(0,0,64,64);let tex=new T.CanvasTexture(c);for(let i=0;i<14;i++){let p=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,opacity:.45,depthWrite:false}));smokeGroup.add(p);smokeParticles.push(p)}}
 function updateSmoke(now){smokeGroup.visible=mode!=='lidar'&&mode!=='gallery'&&!photo;for(let i=0;i<smokeParticles.length;i++){let a=((now/4000+i/smokeParticles.length)%1),p=smokeParticles[i],o=smokeInfo.smoke_origin,d=smokeInfo.smoke_direction;p.position.set(o[0]+d[0]*a*3.1+M.sin(a*7+i)*a*.31,o[1]+a*2.7,o[2]+d[2]*a*3.1+M.cos(a*8+i)*a*.27);p.scale.setScalar(.38+a*2.2);p.material.opacity=.54*(1-a);}}
-function drawWeb(cam){updateSmoke(performance.now());group.visible=mode!=='lidar';pointGroup.visible=mode==='lidar';boundGroup.visible=showBounds&&mode!=='walk'&&mode!=='gallery';for(let o of meshes){o.obj.visible=visible(o);o.obj.material=photo&&o.d.cat==='ground'&&mode!=='walk'?photoMat:o.mat;o.mat.color.set(o.d.group===selected?'#e9ad67':materialMaps[o.d.cat]?'#ffffff':o.d.color)}renderer.render(scene,cam)}
+let shadowState='';
+function drawWeb(cam){
+ updateSmoke(performance.now());group.visible=mode!=='lidar';pointGroup.visible=mode==='lidar';boundGroup.visible=showBounds&&mode!=='walk'&&mode!=='gallery';
+ scene.fog.density=mode==='walk'?.0042:0;
+ skyDome.visible=mode==='walk';if(skyDome.visible)skyDome.position.copy(cam.position);
+ const state=[showBuildings,mode==='gallery',mode==='lidar',photo&&mode!=='walk',photo?selected:''].join('|');
+ if(state!==shadowState){renderer.shadowMap.needsUpdate=true;shadowState=state}
+ for(let o of meshes){
+  o.obj.visible=visible(o,renderer.shadowMap.needsUpdate);o.obj.material=photo&&o.d.cat==='ground'&&mode!=='walk'?photoMat:o.mat;
+  if(o.mat.aoMap)o.mat.aoMapIntensity=showBuildings?1:.1;
+  o.mat.color.set(o.d.group===selected?'#e9ad67':materialMaps[o.d.cat]?'#ffffff':o.d.color)
+ }
+ renderer.render(scene,cam)
+}
 // Software rendering uses the very same indexed meshes and camera; depth buffer prevents transparent walls.
 const smCanvas=document.createElement('canvas'),sw=820,sh=560;smCanvas.width=sw;smCanvas.height=sh;const sm=smCanvas.getContext('2d');sm.fillStyle='#fff';
 function smPoint(x,z){return [(x+wx)/(2*wx)*sw,(z+wz)/(2*wz)*sh]}
 function polyMask(p){sm.beginPath();for(let i=0;i<p.length;i++){let q=smPoint(...p[i]);i?sm.lineTo(...q):sm.moveTo(...q)}sm.closePath();sm.fill()}
-for(let b of m.buildings){let h=Math.max(b.height_m,...b.roof_patches.map(p=>p.height_abs_m-b.ground_abs_m)),sx=.64*h,sz=.41*h;for(let p of b.geometry){let r=p[0];polyMask(r.map(q=>[q[0]+sx,q[1]+sz]));for(let i=0;i<r.length;i++){let a=r[i],b=r[(i+1)%r.length];polyMask([a,b,[b[0]+sx,b[1]+sz],[a[0]+sx,a[1]+sz]])}}}const shadowMask=sm.getImageData(0,0,sw,sh).data;
+for(let b of m.buildings){let h=Math.max(b.height_m,...b.roof_patches.map(p=>p.height_abs_m-b.ground_abs_m)),sx=.60*h,sz=-.77*h;for(let p of b.geometry){let r=p[0];polyMask(r.map(q=>[q[0]+sx,q[1]+sz]));for(let i=0;i<r.length;i++){let a=r[i],b=r[(i+1)%r.length];polyMask([a,b,[b[0]+sx,b[1]+sz],[a[0]+sx,a[1]+sz]])}}}const shadowMask=sm.getImageData(0,0,sw,sh).data;
 const tmp=new T.Matrix4();function drawCPU(cam){let img=ctx.createImageData(rw,rh),px=img.data,zb=new Float32Array(rw*rh);zb.fill(Infinity);tmp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);let e=tmp.elements,pe=cam.projectionMatrix.elements,ve=cam.matrixWorldInverse.elements,isWalk=mode==='walk';
  function transform(x,y,z,u=0,v=0){return [e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14],e[3]*x+e[7]*y+e[11]*z+e[15],x,z,u,v]}
  function projected(v){return [(v[0]/v[3]+1)*rw/2,(1-v[1]/v[3])*rh/2,v[2]/v[3],v[4],v[5],v[6]/v[3],v[7]/v[3],1/v[3]]}
@@ -92,10 +225,10 @@ const tmp=new T.Matrix4();function drawCPU(cam){let img=ctx.createImageData(rw,r
   let xmin=M.max(0,M.floor(M.min(x0,x1,x2))),xmax=M.min(rw-1,M.ceil(M.max(x0,x1,x2))),ymin=M.max(0,M.floor(M.min(y0,y1,y2))),ymax=M.min(rh-1,M.ceil(M.max(y0,y1,y2)));if(xmin>xmax||ymin>ymax)return;
   let inv=1/det,ux=ey*inv,vx=-dy*inv,uy=-ex*inv,vy=dx*inv,z0=a[2],z1=b[2]-z0,z2=c[2]-z0;
   let ax=a[3],az=a[4],bx=b[3]-ax,bz=b[4]-az,cx=c[3]-ax,cz=c[4]-az;
-  for(let yy=ymin;yy<=ymax;yy++){let u=(xmin+.5-x0)*ux+(yy+.5-y0)*uy,v=(xmin+.5-x0)*vx+(yy+.5-y0)*vy,k=yy*rw+xmin;for(let xx=xmin;xx<=xmax;xx++,k++,u+=ux,v+=vx){if(u<-.00001||v<-.00001||u+v>1.00001)continue;let zz=z0+u*z1+v*z2;if(zz>=zb[k]||zz>1||zz< -1)continue;zb[k]=zz;let q=k*4;if(tex){let x,y;if(tex.repeat){let w=a[7]+u*(b[7]-a[7])+v*(c[7]-a[7]),uu=(a[5]+u*(b[5]-a[5])+v*(c[5]-a[5]))/w,vv=(a[6]+u*(b[6]-a[6])+v*(c[6]-a[6]))/w;x=M.floor((uu-M.floor(uu))*tex.w);y=clamp(M.floor((1-(vv-M.floor(vv)))*tex.h),0,tex.h-1)}else{x=clamp(M.floor((ax+u*bx+v*cx+wx)/(2*wx)*tex.w),0,tex.w-1);y=clamp(M.floor((az+u*bz+v*cz+wz)/(2*wz)*tex.h),0,tex.h-1)}let i=(y*tex.w+x)*4,li=tex.repeat?li0:1;px[q]=tex.p[i]*li;px[q+1]=tex.p[i+1]*li;px[q+2]=tex.p[i+2]*li}else{let li=1;if(shadow&&showBuildings){let x=Math.floor((ax+u*bx+v*cx+wx)/(2*wx)*sw),y=Math.floor((az+u*bz+v*cz+wz)/(2*wz)*sh);if(x>=0&&y>=0&&x<sw&&y<sh)li=1-.18*shadowMask[(y*sw+x)*4+3]/255}px[q]=rgb[0]*li;px[q+1]=rgb[1]*li;px[q+2]=rgb[2]*li}px[q+3]=255}}
+  for(let yy=ymin;yy<=ymax;yy++){let u=(xmin+.5-x0)*ux+(yy+.5-y0)*uy,v=(xmin+.5-x0)*vx+(yy+.5-y0)*vy,k=yy*rw+xmin;for(let xx=xmin;xx<=xmax;xx++,k++,u+=ux,v+=vx){if(u<-.00001||v<-.00001||u+v>1.00001)continue;let zz=z0+u*z1+v*z2;if(zz>=zb[k]||zz>1||zz< -1)continue;zb[k]=zz;let q=k*4;if(tex){let x,y;if(tex.repeat){let w=a[7]+u*(b[7]-a[7])+v*(c[7]-a[7]),uu=(a[5]+u*(b[5]-a[5])+v*(c[5]-a[5]))/w,vv=(a[6]+u*(b[6]-a[6])+v*(c[6]-a[6]))/w;x=M.floor((uu-M.floor(uu))*tex.w);y=clamp(M.floor((1-(vv-M.floor(vv)))*tex.h),0,tex.h-1)}else{x=clamp(M.floor((ax+u*bx+v*cx+wx)/(2*wx)*tex.w),0,tex.w-1);y=clamp(M.floor((az+u*bz+v*cz+wz)/(2*wz)*tex.h),0,tex.h-1)}let i=(y*tex.w+x)*4,li=tex.repeat?li0:1;if(shadow&&showBuildings&&tex.repeat){let sx=M.floor((ax+u*bx+v*cx+wx)/(2*wx)*sw),sy=M.floor((az+u*bz+v*cz+wz)/(2*wz)*sh);if(sx>=0&&sy>=0&&sx<sw&&sy<sh)li*=1-.15*shadowMask[(sy*sw+sx)*4+3]/255}px[q]=tex.p[i]*li;px[q+1]=tex.p[i+1]*li;px[q+2]=tex.p[i+2]*li}else{let li=1;if(shadow&&showBuildings){let x=Math.floor((ax+u*bx+v*cx+wx)/(2*wx)*sw),y=Math.floor((az+u*bz+v*cz+wz)/(2*wz)*sh);if(x>=0&&y>=0&&x<sw&&y<sh)li=1-.18*shadowMask[(y*sw+x)*4+3]/255}px[q]=rgb[0]*li;px[q+1]=rgb[1]*li;px[q+2]=rgb[2]*li}px[q+3]=255}}
  }
  if(mode==='lidar'){let sz=clamp(M.round(rh/span*.5),1,3);for(let i=0;i<cloud.length;i+=3){let pp=transform(cloud[i],cloud[i+1],cloud[i+2]);if(pp[3]<.08)continue;let p=projected(pp),x=M.round(p[0]),y=M.round(p[1]);if(x<0||y<0||x>=rw||y>=rh)continue;let col=ramp(cloud[i+1]);for(let a=0;a<sz;a++)for(let b=0;b<sz;b++){if(x+a>=rw||y+b>=rh)continue;let k=(y+b)*rw+x+a;if(p[2]>=zb[k])continue;zb[k]=p[2];px.set([col[0]*255,col[1]*255,col[2]*255,255],k*4)}}}
- else for(let o of meshes){if(!visible(o))continue;let p=o.p,ind=o.i,n=p.length/3,tr=new Array(n),pr=new Array(n);for(let i=0;i<n;i++){let j=i*3;tr[i]=transform(p[j],p[j+1],p[j+2],o.uv[i*2],o.uv[i*2+1]);if(tr[i][3]>.08)pr[i]=projected(tr[i])}let tex=photo&&o.d.cat==='ground'&&!isWalk?photoPixels:o.d.group===selected?null:sampleMaps[o.d.cat],shadow=!isWalk&&['ground','road','parking'].includes(o.d.cat);
+ else for(let o of meshes){if(!visible(o))continue;let p=o.p,ind=o.i,n=p.length/3,tr=new Array(n),pr=new Array(n);for(let i=0;i<n;i++){let j=i*3;tr[i]=transform(p[j],p[j+1],p[j+2],o.uv[i*2],o.uv[i*2+1]);if(tr[i][3]>.08)pr[i]=projected(tr[i])}let tex=photo&&o.d.cat==='ground'&&!isWalk?photoPixels:o.d.group===selected?null:sampleMaps[o.d.cat],shadow=!isWalk&&!o.d.group&&['ground','road','parking','pave','squareBand','squarePaving','leafLitter','cycle'].includes(o.d.cat);
   for(let j=0;j<ind.length;j+=3){let ia=ind[j],ib=ind[j+1],ic=ind[j+2],aa=ia*3,bb=ib*3,cc=ic*3;if(!pr[ia]&&!pr[ib]&&!pr[ic])continue;let dx=p[bb]-p[aa],dy=p[bb+1]-p[aa+1],dz=p[bb+2]-p[aa+2],ex=p[cc]-p[aa],ey=p[cc+1]-p[aa+1],ez=p[cc+2]-p[aa+2],nx=dy*ez-dz*ey,ny=dz*ex-dx*ez,nz=dx*ey-dy*ex,len=M.hypot(nx,ny,nz)||1;
    let li=.76+.24*M.abs(ny/len)+.18*(ny===0?M.abs((nx*.6+nz*.4)/len):0);if(o.d.cat==='side')li=.83;let rgb=(o.d.group===selected?[238,178,107]:o.RGB).map(v=>M.min(255,v*li));
    if(pr[ia]&&pr[ib]&&pr[ic])raster(pr[ia],pr[ib],pr[ic],rgb,tex,shadow,li);
@@ -123,7 +256,7 @@ function roofReview(){if(mode!=='gallery'||!gallery||gallery.progress<.99)return
 $('liftUp').onclick=()=>rideTo(1);$('liftDown').onclick=()=>rideTo(0);$('roofReview').onclick=roofReview;$('exitGallery').onclick=()=>{home();setMode('orbit')};
 function focus(id,kind='shape'){galleryRide=null;let b=m.buildings.find(b=>b.id===id);if(!b)return;selected=id;$('house').value=id;showBuildings=true;photo=false;mode=kind==='roof'?'plan':'orbit';center.set(b.center[0],b.ground_abs_m-m.vertical_datum_base_m+b.height_m/2,b.center[1]);span=M.max(35, M.sqrt(b.area_m2)*1.8,b.height_m*1.55);if(kind==='street'){pitch=.21;angle=1.0}else pitch=.75;refreshMode();showDetail(b);dirty=true;}
 function showDetail(b){let top=M.max(b.roof_abs_m,...b.roof_patches.map(p=>p.height_abs_m));$('detail').textContent=b.address+' · '+(top-b.ground_abs_m).toFixed(1)+' m · '+b.roof_patches.length+' stogo dalių'+(b.roof_quality==='low'?' · tikslintina':'');}
-function refreshMode(){if(mode!=='gallery')galleryRide=null;$('liftPanel').hidden=mode!=='gallery';if(cpu)resize();if(renderer){renderer.setPixelRatio(mode==='walk'?.85:M.min(devicePixelRatio,1.75));renderer.shadowMap.needsUpdate=true;}document.body.className=mode==='lidar'?'cloud':mode==='walk'?'street':'';for(let k of ['orbit','plan','lidar','walk']){$(k).classList.toggle('on',k===mode);$(k).setAttribute('aria-pressed',mode===k)}$('tips').textContent=mode==='plan'?'Šiaurė viršuje · Geltona – žaidimo zona · Raudona – modelio riba':mode==='lidar'?'Atrinkti tikrieji LiDAR taškai · aukščiai':mode==='walk'?'WASD / rodyklės · pastatų kolizijos aktyvios':mode==='gallery'?'Monolito architektūros apžvalga · virtualus liftas':'Tempk – sukti · dešiniuoju – stumti · ratuku – artinti';dirty=true}
+function refreshMode(){if(mode!=='gallery')galleryRide=null;$('liftPanel').hidden=mode!=='gallery';if(cpu)resize();if(renderer){renderer.setPixelRatio(mode==='walk'?M.min(devicePixelRatio,1.15,M.sqrt(1550000/(W*H))):M.min(devicePixelRatio,1.75));}document.body.className=mode==='lidar'?'cloud':mode==='walk'?'street':'';for(let k of ['orbit','plan','lidar','walk']){$(k).classList.toggle('on',k===mode);$(k).setAttribute('aria-pressed',mode===k)}$('tips').textContent=mode==='plan'?'Šiaurė viršuje · Geltona – žaidimo zona · Raudona – modelio riba':mode==='lidar'?'Atrinkti tikrieji LiDAR taškai · aukščiai':mode==='walk'?'WASD / rodyklės · pastatų kolizijos aktyvios':mode==='gallery'?'Monolito architektūros apžvalga · virtualus liftas':'Tempk – sukti · dešiniuoju – stumti · ratuku – artinti';dirty=true}
 function stand(x,z,prefer='ground'){let found=null;for(let r=0;r<20&&!found;r+=.5){for(let i=0;i<16;i++){let a=i*M.PI/8,xx=x+M.cos(a)*r,zz=z+M.sin(a)*r;if(!playable(xx,zz)||blocked(xx,zz))continue;let y=ground(xx,zz),level='ground';if(prefer==='tunnel'&&tunnelAt(xx,zz)){y=t.floor;level='tunnel'}else if(prefer==='ramp'&&rampAt(xx,zz)){y=rampAt(xx,zz).y;level='ramp'}else if(prefer==='bridge'&&inShape(xx,zz,m.bridge.poly)){y=bh(xx,zz);level='bridge'}else if(stairAt(xx,zz))continue;found={x:xx,z:zz,y,level};break}}if(!found)return false;player=found;yaw=0;look=0;return true}
 function setMode(k){let wasGallery=mode==='gallery';if(wasGallery&&k!=='gallery'){galleryRide=null;home();}if(k==='walk'){if(!stand(center.x,center.z)){stand(-10,0)}selected='';$('detail').textContent='';}else if(k==='plan'){angle=0;selected='';span=M.max(330,460*H/W);}else if(k==='orbit'&&mode==='walk'){home()}mode=k;refreshMode()}
 const spots=[

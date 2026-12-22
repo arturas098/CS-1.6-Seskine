@@ -141,6 +141,25 @@ hs[covered]=np.maximum(hs[covered],cover_min)
 # Use adjusted terrain for all surface elevation queries.
 def height(x,y):
  return float(ndi.map_coordinates(hs,np.array([[(y-bb[1])/H*Ny],[(x-bb[0])/W*Nx]]),order=1,mode='nearest')[0])
+# Shape the risers' shoulders from the same landing elevations used for walking.
+# The scans contain upper returns on the lower landing and depressions at entrances.
+def condition_plaza_surface():
+    u=(pla_hi-pla_lo)/pla_line.length
+    offset=(X-pla_lo[0])*u[0]+(Y-pla_lo[1])*u[1]
+    across=abs((Y-pla_lo[1])*u[0]-(X-pla_lo[0])*u[1])
+    raw_bottom,raw_top=height(*pla_lo),height(*pla_hi)
+    grade=raw_bottom+(raw_top-raw_bottom)*np.clip(offset/pla_line.length,0,1)
+    w=np.clip((12.0-across)/5.5,0,1)*np.clip((offset+11)/6,0,1)*np.clip((pla_line.length+7-offset)/4,0,1)
+    hs[:]=hs*(1-w)+grade*w
+    # A gentle ramp between the parking apron and door sill replaces local outliers.
+    xp=(X-cx)/W*1226+613;yp=(cy-Y)/H*838+419
+    for px0,px1,py0,py1,target in [
+      (724,792,432,536,12.25-.004*(yp-480)),
+      (574,627,570,655,12.63-.017*(yp-590)),
+      (505,650,292,443,13.13-.001*(yp-377))]:
+        weight=np.clip(np.minimum.reduce([xp-px0,px1-xp,yp-py0,py1-yp])/17,0,1)
+        hs[:]=hs*(1-weight)+target*weight
+condition_plaza_surface()
 # Ground mesh shared grid and special hole intersections.
 v=np.stack([X-cx,hs,cy-Y],axis=-1).ravel().tolist();ix=[];extra=[];eidx=[]
 for j in range(Ny):
@@ -315,6 +334,27 @@ for p,t,id,src in builds:
   if h0<base+1.8:h0=base+2.5;quality='low'
   uid='B'+id+('_'+str(pi+1) if pi else '')
   
+  # Separate contiguous roofs with several altitudes. The generic single-height
+  # cluster rejects the upper floors of both buildings due to their spread.
+  if uid in ('B108352965','B15875866') and cells:
+   split_ranges=([(184.7,189.5),(189.5,196)] if uid=='B108352965' else [(175,179),(179,182),(182,185),(185,189)])
+   patches=[]
+   for low,high in split_ranges:
+    region=inside&(z+BASE>=low)&(z+BASE<high)
+    lab,n=ndi.label(ndi.binary_opening(ndi.binary_closing(region,iterations=2),iterations=2))
+    for k in range(1,n+1):
+     valid1=(lab==k)&region
+     if np.count_nonzero(valid1)<68:continue
+     top=float(np.median(z[valid1]))
+     pts1=np.column_stack([X[lab==k],Y[lab==k]])
+     patch=unary_union([box(x-.25,y-.25,x+.25,y+.25) for x,y in pts1]).simplify(.68).buffer(.79,join_style=2).intersection(shape)
+     if not patch.is_empty:patches.append((patch,top))
+   # Assign overlaps to the higher tier to avoid doubled faces.
+   seen=Polygon();new_parts=[]
+   for piece,top in sorted(patches,key=lambda v:v[1],reverse=True):
+    piece=make_valid(piece.difference(seen)).simplify(.28).intersection(shape)
+    if piece.area>12:new_parts.append((piece,top));seen=unary_union([seen,piece])
+   patches=new_parts
   if uid!='B667418893':prism(uid,shape,lambda x,y:min(height(x,y)-.3,h0-.3),flat(h0),uid)
   roofout=[]
   for k,(patch,top) in enumerate(patches if uid!='B667418893' else []):
@@ -332,7 +372,7 @@ im=ortho.transform((1226,838),Image.Transform.EXTENT,bounds,Image.Resampling.BIC
 points=Z['point_sample'];points=points[(points[:,0]>=bb[0])&(points[:,0]<=bb[2])&(points[:,1]>=bb[1])&(points[:,1]<=bb[3])];points=np.column_stack([points[:,0]-cx,points[:,2]-BASE,cy-points[:,1]]).astype(np.float32)
 # Use playable geometry incl holes, not arbitrary bounding rectangle.
 records.sort(key=lambda r:r['address'])
-meta={'name':'de_centriukas v0.1','bounds_lks94':bb,'width_m':W,'height_m':H,'origin_lks94':[cx,cy],'vertical_datum_base_m':BASE,'playable':[coords(q) for q in polys(P)],'buildings':records,'roads':roadprops,'tunnel':{'centerline':[local(q) for q in tunnel.coords],'shape':[coords(q) for q in polys(tun_shape)],'walkable':[coords(q) for q in polys(tunall)],'floor':round(floor,3),'ceiling':round(ceil,3),'stairs':stairdata,'landings':[coords(q) for q in polys(landings)],'source':'OSM centreline and steps; dimensions and floor provisional'},'bridge':{'poly':[coords(q) for q in polys(deck)],'a':local(bridge.coords[0]),'b':local(bridge.coords[-1]),'hA':deckA,'hB':deckB,'source':'OSM bridge centreline with GRPK approach endpoints, LiDAR DSM deck, assumed width'},'ground_grid':{'nx':Nx+1,'ny':Ny+1,'p':base64.b64encode(hs.astype(np.float32).tobytes()).decode()},'points':len(points),'sources':['GRPK official building/road geometries','OpenStreetMap contributors (ODbL): address/footprints, underpass, bridge','Vilnius 2024 orthophoto','Vilnius LiDAR four LAS tiles'],'details':detail_meta,'obstacles':obstacles,'ramp':ramp_meta,'plaza_steps':plaza_steps,'revision':'V01 · plaza facade and passage visual corrections','building_count':len(records),'roof_parts':sum(len(r['roof_patches']) for r in records)}
+meta={'name':'de_centriukas v0.1','bounds_lks94':bb,'width_m':W,'height_m':H,'origin_lks94':[cx,cy],'vertical_datum_base_m':BASE,'playable':[coords(q) for q in polys(P)],'buildings':records,'roads':roadprops,'tunnel':{'centerline':[local(q) for q in tunnel.coords],'shape':[coords(q) for q in polys(tun_shape)],'walkable':[coords(q) for q in polys(tunall)],'floor':round(floor,3),'ceiling':round(ceil,3),'stairs':stairdata,'landings':[coords(q) for q in polys(landings)],'source':'OSM centreline and steps; dimensions and floor provisional'},'bridge':{'poly':[coords(q) for q in polys(deck)],'a':local(bridge.coords[0]),'b':local(bridge.coords[-1]),'hA':deckA,'hB':deckB,'source':'OSM bridge centreline with GRPK approach endpoints, LiDAR DSM deck, assumed width'},'ground_grid':{'nx':Nx+1,'ny':Ny+1,'p':base64.b64encode(hs.astype(np.float32).tobytes()).decode()},'points':len(points),'sources':['GRPK official building/road geometries','OpenStreetMap contributors (ODbL): address/footprints, underpass, bridge','Vilnius 2024 orthophoto','Vilnius LiDAR four LAS tiles'],'details':detail_meta,'obstacles':obstacles,'ramp':ramp_meta,'plaza_steps':plaza_steps,'revision':'V01 · Šeškinės centro fasadai, turgus ir gatvės','building_count':len(records),'roof_parts':sum(len(r['roof_patches']) for r in records)}
 json.dump({k:v for k,v in meta.items() if k!='ground_grid'},open('output/map_metadata.json','w'),ensure_ascii=False,indent=2)
 json.dump(records,open('output/buildings_by_address.json','w'),ensure_ascii=False,indent=2)
 for m0 in meshes:
@@ -342,7 +382,7 @@ for m0 in meshes:
 # identifiable while eliminating hundreds of separate stair draw calls in the viewer.
 bufs={};merged=[]
 for mo in meshes:
- if mo['group']!='tunnel':merged.append(mo);continue
+ if mo['group']!='tunnel' and not (mo['group']==None and mo['cat']=='lane'):merged.append(mo);continue
  key=(mo['name'],mo['cat']);buf=bufs.get(key)
  pp=np.frombuffer(base64.b64decode(mo['p']),np.float32).reshape(-1,3)
  ii=np.frombuffer(base64.b64decode(mo['i']),np.uint32)

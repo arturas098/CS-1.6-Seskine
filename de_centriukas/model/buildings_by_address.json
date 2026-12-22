@@ -155,7 +155,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 21.97,
-    "facade": "concrete / render, provisional",
+    "facade": "Grey metal transit kiosk, fitted to the existing footprint and roof height",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -1606,7 +1606,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 800.1,
-    "facade": "modern glazed curtain wall",
+    "facade": "Silver reflective curtain wall, layered transoms and terracotta fins.",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -1707,7 +1707,126 @@
     "roof_abs_m": 182.69,
     "ground_abs_m": 172.29,
     "roof_quality": "LiDAR",
-    "roof_patches": [],
+    "roof_patches": [
+      {
+        "id": "B108352965_roof_1",
+        "height_abs_m": 192.6,
+        "rise_m": 9.91,
+        "geometry": [
+          [
+            [
+              [
+                53.614,
+                -85.407
+              ],
+              [
+                53.614,
+                -85.407
+              ],
+              [
+                56.794,
+                -84.347
+              ],
+              [
+                57.341,
+                -73.958
+              ],
+              [
+                55.936,
+                -72.552
+              ],
+              [
+                55.936,
+                -72.552
+              ],
+              [
+                48.7,
+                -72.02
+              ],
+              [
+                47.393,
+                -71.919
+              ],
+              [
+                47.851,
+                -65.468
+              ],
+              [
+                46.382,
+                -63.998
+              ],
+              [
+                30.228,
+                -62.956
+              ],
+              [
+                28.775,
+                -64.409
+              ],
+              [
+                27.229,
+                -80.383
+              ],
+              [
+                28.482,
+                -83.514
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "B108352965_roof_2",
+        "height_abs_m": 186.26,
+        "rise_m": 3.57,
+        "geometry": [
+          [
+            [
+              [
+                60.861,
+                -85.557
+              ],
+              [
+                62.393,
+                -84.025
+              ],
+              [
+                65.424,
+                -74.54
+              ],
+              [
+                64.031,
+                -73.147
+              ],
+              [
+                64.031,
+                -73.147
+              ],
+              [
+                56.853,
+                -72.977
+              ],
+              [
+                57.341,
+                -73.958
+              ],
+              [
+                56.794,
+                -84.347
+              ],
+              [
+                55.82,
+                -84.671
+              ],
+              [
+                56.706,
+                -85.557
+              ]
+            ]
+          ]
+        ]
+      }
+    ],
     "geometry": [
       [
         [
@@ -1765,7 +1884,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 1203.26,
-    "facade": "modern glazed curtain wall",
+    "facade": "Warm orange cladding, large glazed bands and inset windows.",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -2106,7 +2225,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 914.93,
-    "facade": "modern glazed curtain wall",
+    "facade": "Contrasting horizontal silver louvers, glass and pale ground-floor piers.",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -2124,66 +2243,349 @@
     "roof_patches": [
       {
         "id": "B15875866_roof_1",
-        "height_abs_m": 187.01,
-        "rise_m": 13.06,
+        "height_abs_m": 187.0,
+        "rise_m": 13.05,
         "geometry": [
           [
             [
               [
-                201.034,
-                -66.267
+                204.268,
+                -61.223
               ],
               [
-                201.034,
-                -67.267
+                203.907,
+                -61.037
               ],
               [
-                200.534,
-                -67.267
+                201.333,
+                -64.383
               ],
               [
-                199.534,
-                -70.267
-              ],
-              [
-                200.034,
-                -70.267
-              ],
-              [
-                200.534,
-                -71.267
-              ],
-              [
-                203.034,
-                -71.767
-              ],
-              [
-                203.534,
-                -72.767
+                199.057,
+                -70.642
               ],
               [
                 204.268,
-                -72.89
+                -73.421
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "B15875866_roof_2",
+        "height_abs_m": 182.87,
+        "rise_m": 8.92,
+        "geometry": [
+          [
+            [
+              [
+                183.053,
+                -27.65
+              ],
+              [
+                186.568,
+                -30.945
+              ],
+              [
+                175.244,
+                -54.085
+              ],
+              [
+                175.244,
+                -55.662
+              ],
+              [
+                180.16,
+                -59.35
+              ],
+              [
+                183.21,
+                -55.69
+              ],
+              [
+                192.195,
+                -35.724
+              ],
+              [
+                193.259,
+                -34.66
+              ],
+              [
+                198.464,
+                -36.221
+              ],
+              [
+                202.091,
+                -28.361
+              ],
+              [
+                198.072,
+                -26.639
+              ],
+              [
+                195.523,
+                -22.56
+              ],
+              [
+                192.368,
+                -21.929
+              ],
+              [
+                190.977,
+                -22.856
+              ],
+              [
+                183.631,
+                -19.477
+              ],
+              [
+                179.706,
+                -19.477
+              ],
+              [
+                178.159,
+                -21.025
+              ],
+              [
+                178.824,
+                -23.685
+              ],
+              [
+                181.163,
+                -25.878
+              ],
+              [
+                183.363,
+                -27.025
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "B15875866_roof_3",
+        "height_abs_m": 180.38,
+        "rise_m": 6.43,
+        "geometry": [
+          [
+            [
+              [
+                175.96,
+                -56.2
+              ],
+              [
+                175.244,
+                -55.662
+              ],
+              [
+                175.244,
+                -54.085
+              ],
+              [
+                186.568,
+                -30.945
+              ],
+              [
+                183.954,
+                -28.494
+              ],
+              [
+                182.072,
+                -29.623
+              ],
+              [
+                170.744,
+                -52.417
+              ],
+              [
+                170.744,
+                -54.726
+              ],
+              [
+                175.279,
+                -57.318
+              ],
+              [
+                175.279,
+                -57.318
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "B15875866_roof_4",
+        "height_abs_m": 180.38,
+        "rise_m": 6.43,
+        "geometry": [
+          [
+            [
+              [
+                189.39,
+                -55.888
+              ],
+              [
+                188.255,
+                -52.979
+              ],
+              [
+                188.378,
+                -52.346
+              ],
+              [
+                195.646,
+                -37.808
+              ],
+              [
+                196.283,
+                -37.384
+              ],
+              [
+                196.317,
+                -37.317
+              ],
+              [
+                196.354,
+                -37.336
+              ],
+              [
+                197.667,
+                -36.462
+              ],
+              [
+                197.203,
+                -35.843
+              ],
+              [
+                193.259,
+                -34.66
+              ],
+              [
+                192.195,
+                -35.724
+              ],
+              [
+                183.21,
+                -55.69
+              ],
+              [
+                181.122,
+                -58.195
+              ],
+              [
+                186.323,
+                -60.795
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "B15875866_roof_5",
+        "height_abs_m": 177.23,
+        "rise_m": 3.28,
+        "geometry": [
+          [
+            [
+              [
+                190.977,
+                -22.856
+              ],
+              [
+                192.368,
+                -21.929
+              ],
+              [
+                195.523,
+                -22.56
+              ],
+              [
+                198.072,
+                -26.639
+              ],
+              [
+                202.091,
+                -28.361
+              ],
+              [
+                201.932,
+                -28.706
+              ],
+              [
+                203.177,
+                -27.773
               ],
               [
                 204.268,
-                -62.267
+                -25.227
               ],
               [
-                203.034,
-                -62.267
+                204.268,
+                -22.994
               ],
               [
-                203.034,
-                -63.267
+                200.085,
+                -20.67
               ],
               [
-                202.534,
-                -63.267
+                196.804,
+                -15.749
               ],
               [
-                201.534,
-                -66.267
+                193.559,
+                -17.372
+              ],
+              [
+                189.785,
+                -15.216
+              ],
+              [
+                186.379,
+                -20.711
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "B15875866_roof_6",
+        "height_abs_m": 177.08,
+        "rise_m": 3.13,
+        "geometry": [
+          [
+            [
+              [
+                204.268,
+                -28.974
+              ],
+              [
+                202.842,
+                -28.024
+              ],
+              [
+                201.932,
+                -28.706
+              ],
+              [
+                198.464,
+                -36.221
+              ],
+              [
+                197.203,
+                -35.843
+              ],
+              [
+                197.667,
+                -36.462
+              ],
+              [
+                196.59,
+                -37.179
+              ],
+              [
+                204.268,
+                -41.018
               ]
             ]
           ]
@@ -2279,7 +2681,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 1387.41,
-    "facade": "concrete / render, provisional",
+    "facade": "Red masonry, narrow punched windows. Distinct upper tiers based on LiDAR.",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -2975,7 +3377,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 1705.43,
-    "facade": "reference-inspired courtyard façade: painted and brick pilasters, broad opaque glazing, decorative commercial sign panels, cornices",
+    "facade": "Twin canopy restaurant, three tall portals and salmon-render piers, hand-modelled from plaza views.",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -3516,7 +3918,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 1572.9,
-    "facade": "reference-inspired courtyard façade: painted and brick pilasters, broad opaque glazing, decorative commercial sign panels, cornices",
+    "facade": "Brick studio, six upper bays and deep shopfront fascia, adjusted from observed upper LiDAR tier.",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -3621,7 +4023,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 194.65,
-    "facade": "reference-inspired courtyard façade: painted and brick pilasters, broad opaque glazing, decorative commercial sign panels, cornices",
+    "facade": "Reference-inspired brick bays, shopfronts and cornices",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -3686,7 +4088,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 596.72,
-    "facade": "concrete / render, provisional",
+    "facade": "Market hall, pale roof with a red-brick commercial frontage and white joinery. Sign and appliance positions approximate.",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -4222,7 +4624,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 1372.75,
-    "facade": "reference-inspired courtyard façade: painted and brick pilasters, broad opaque glazing, decorative commercial sign panels, cornices",
+    "facade": "Two-tier brick shops, glazed street displays, awnings and galvanised external stair, local heights from LiDAR and panoramas.; market-side red masonry, high split window and four linked-ring grille bays after December photos",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
@@ -5090,7 +5492,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 3441.49,
-    "facade": "IKI parking frontage: silver ribbed cladding, green upper panel band, brick lower wall and stylized roof logo; photo-based approximation",
+    "facade": "Stepped red tile fascia and pharmacy clock, arcade, south display bays, silver louvres and white four-faced IKI totem.",
     "facade_status": "visual reference from user; closed commercial volume"
   },
   {
@@ -5277,7 +5679,7 @@
     "inside_playable": true,
     "open_canopy": false,
     "area_m2": 454.58,
-    "facade": "red brick / white-grey frames / dark plinth",
+    "facade": "Warm orange cladding, large glazed bands and inset windows.",
     "facade_status": "procedural reference-based; patchable by address"
   },
   {
