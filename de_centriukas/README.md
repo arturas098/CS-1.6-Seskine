@@ -4,6 +4,14 @@
 
 2026-12-22 V01. Atnaujintas dabartinės Šeškinės centro aikštės, turgelio ir gatvių modelis. Ankstesnė 750 × 500 m apžvalga pakeista pagal naudotojo raudoną ir geltoną kontūrus. Sutapatinta su 2024 ortofoto (koreliacija 0,956). Modelio ribos: EPSG:3346 X 580026.949–580435.484, Y 6064953.845–6065233.120; ~408,54 × 279,28 m. Lokali OBJ X rytai, Z pietūs, Y aukštis virš 156 m.
 
+## CS 1.6 · V01
+
+[Žaidimo ZIP](cs16/de_centriukas_V01_CS16.zip) · [Hammer MAP ir WAD](cs16/de_centriukas_V01_Hammer.zip)
+
+Perkelk žaidimo archyvo aplanko `cstrike/maps` turinį į žaidimo `cstrike/maps`. Konsolėje įvesk `map de_centriukas`. BSP jau turi visas 250 žemėlapio tekstūrų. Žaidime yra 16 + 16 starto vietų ir dvi bandomosios A ir B zonos.
+
+Tai pirmasis žaidžiamas V01 variantas. „GoldSrc“ leidime sumažinti horizontalūs atstumai, supaprastinti fasadai, reljefas ir transportas. Architektūrinė lifto ir stogo apžvalga išlieka HTML peržiūroje. BSP patikrintas „Xash3D-FWGS“ bandomajame serveryje. Originaliame „Steam“ CS 1.6 kliente raundas dar neišbandytas.
+
 ## Aikštė ir gatvių aplinka
 
 - Palygintos 2023–2026 m. viešos „Street View“ panoramos, 2024 m. ortofotografija ir gruodžio nuotraukos. Panoramų aprėptis netolygi. Fasadų ritmas, iškabos, mažoji architektūra ir želdiniai modeliuoti apytiksliai. Visos apdailos tekstūros ir ženklai sukurti atskirai.
@@ -17,7 +25,7 @@
 - Geltona linija – judėjimo zona; tarp jos ir raudonos ribos matoma aplinka, bet įeiti negalima. Žaidėjo 0,31 m kolizijos spindulys, per žingsnį tikrinama kas ≤0,16 m; nepriklauso nuo pastatų vaizdo paslėpimo. Pastatų tūriai uždaryti stogu, grindų plokštuma ir sienomis. 20/20 uždarų pastatų centrų blokuojami. Gėlių turgaus stoginė atvira, prekystalių kolizijos atskiros. 3G autobusas ir fontano bokštas kieti; rampos centrinė linija pereita abiem kryptimis.
 - Gatvių centrinės linijos/pločiai GRPK, vietinės OSM įvažos ir aikštelės. Šeškinės g. viadukas atskirtas nuo žemutinio Ukmergės g. lygio (OSM tilto linija; LiDAR viršaus altitudė ~172,57–172,70 m). Požeminė perėja – OSM tunelio linija, trys OSM laiptų atšakos; laiptų angos išpjautos iš reljefo. Tunelio grindys ~162,81 m, plotis ~4,3 m, aukštis ~3,05 m – preliminarūs, ne išmatuoti interjero matmenys. Laiptų galai išbandyti; viadukas pereitas abiem kryptimis automatiniame judėjimo teste.
 - 3D, planas, LiDAR, ortofoto, ėjimas, pastatų parinkimas pagal adresus. WebGL arba CPU 3D.
-- OBJ/MTL yra redaguojama geometrija, o ne sukompiliuotas CS 1.6 BSP; GoldSrc kolizijos dar turi būti eksportuotos / sukompiliuotos atskirai.
+- OBJ ir MTL skirti 3D modelio redagavimui. Žaidimo failai pateikti atskirame CS 1.6 archyve.
 
 ## V01 žiemos detalizavimas
 - Šeškinės g. 26, 28, 28A, 30 ir 32 pastatų raudonų plytų fasadai, tamsūs cokoliai, langai ir dalies langų grotos; šiuolaikinių Ukmergės g. tūrių stiklo juostos. Medžiagos procedūrinės, originalios, pagal asmenines nuotraukas ir viešas vaizdines nuorodas. Langų ritmas ir durys preliminarūs, ne tiksliai išmatuoti.
