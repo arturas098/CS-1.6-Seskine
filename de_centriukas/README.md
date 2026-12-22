@@ -8,7 +8,7 @@
 
 [Žaidimo ZIP](cs16/de_centriukas_V01_CS16.zip) · [Hammer MAP ir WAD](cs16/de_centriukas_V01_Hammer.zip)
 
-Perkelk žaidimo archyvo aplanko `cstrike/maps` turinį į žaidimo `cstrike/maps`. Konsolėje įvesk `map de_centriukas`. BSP jau turi visas 250 žemėlapio tekstūrų. Žaidime yra 16 + 16 starto vietų ir dvi bandomosios A ir B zonos.
+Perkelk žaidimo archyvo aplanko `cstrike/maps` turinį į žaidimo `cstrike/maps`. Konsolėje įvesk `map de_centriukas`. BSP turi visas 255 žemėlapio tekstūras. V01 dangaus pataisa įterpta į BSP. Debesuotam fonui papildomų failų nereikia. Žaidime yra 16 + 16 starto vietų ir dvi bandomosios A ir B zonos.
 
 Tai pirmasis žaidžiamas V01 variantas. „GoldSrc“ leidime sumažinti horizontalūs atstumai, supaprastinti fasadai, reljefas ir transportas. Architektūrinė lifto ir stogo apžvalga išlieka HTML peržiūroje. BSP patikrintas „Xash3D-FWGS“ bandomajame serveryje. Originaliame „Steam“ CS 1.6 kliente raundas dar neišbandytas.
 
