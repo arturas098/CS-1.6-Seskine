@@ -2,119 +2,202 @@
 <html lang="lt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0c">
 <title>Šeškinės serverio statistika</title>
 <meta name="description" content="Kiek žmonių ir botų dabar žaidžia CS 1.6 Šeškinės serveryje.">
 <style>
-html { background: var(--page); }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url("barlow-500-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url("barlow-500-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA; }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url("barlow-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url("barlow-600-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA; }
+@font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url("barlow-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url("barlow-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA; }
 :root {
   color-scheme: dark;
-  --page: #1f231c; --panel: #2b3027; --lit: #4a5243; --shade: #14170f;
-  --text: #eceee6; --muted: #aab19f; --humans: #d08a1c; --bots: #5b8fe0; --bad: #ef8a80;
+  --page: #0c0c0c; --card: #1c1c1c; --raised: #2c2c2c; --line: #333;
+  --text: #fff; --muted: #a3a3a3; --green: #0aac23; --lime: #2fd048; --bots: #338ced; --bad: #ff7b72;
 }
 * { box-sizing: border-box; }
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgb(20 23 15 / .1), rgb(20 23 15 / .45)), url("fonas.webp") center top / cover no-repeat; }
-body { margin: 0; color: var(--text); font: 16px/1.5 Tahoma, Verdana, "DejaVu Sans", sans-serif; }
-main { max-width: 860px; margin: 0 auto; padding: 34vh 16px 48px; }
-h1 { font-size: 24px; line-height: 1.25; margin: 0 0 4px; text-wrap: balance; }
-h2 { font-size: 16px; margin: 0; }
-p { margin: 0; }
-.muted { color: var(--muted); font-size: 14px; }
-.panel { background: rgb(43 48 39 / .97); border: 1px solid; border-color: var(--lit) var(--shade) var(--shade) var(--lit); padding: 16px; margin-top: 16px; }
-.now { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: flex-end; }
-.now b { display: block; font-size: 24px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
-.now .hero b { font-size: 64px; line-height: 1; }
-.swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
-.join { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-button, .btn { font: inherit; font-size: 14px; min-height: 44px; padding: 10px 16px; color: var(--text); background: var(--panel); border: 1px solid; border-color: var(--lit) var(--shade) var(--shade) var(--lit); text-decoration: none; cursor: pointer; }
-button:hover, .btn:hover { background: #363d31; }
-button:active, .btn:active, button[aria-pressed="true"] { border-color: var(--shade) var(--lit) var(--lit) var(--shade); background: var(--page); }
-.btn.main { background: var(--humans); color: #17130a; font-weight: 700; }
-.btn.main:hover { background: #e09b2e; }
-:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-.row { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 4px; }
+body { margin: 0; background: var(--page); color: var(--text); font: 500 16px/1.4 Barlow, Roboto, sans-serif; }
+body::before { content: ""; position: absolute; inset: 0 0 auto; height: 460px; z-index: -1; background: linear-gradient(rgb(12 12 12 / .5), var(--page)), url("fonas.webp") 35% 30% / cover no-repeat; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 112px; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1 { font-size: 30px; line-height: 1.15; font-weight: 700; }
+h2 { font-size: 20px; font-weight: 700; }
+a, button { font: inherit; color: inherit; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+svg.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.muted { color: var(--muted); font-size: 15px; }
+.bad { color: var(--bad) !important; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); margin-right: 8px; }
+.bad .dot { background: var(--bad); }
+.card { background: var(--card); border-radius: 18px; padding: 16px; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; margin: 28px 0 8px; }
+.view > .head:first-child { margin-top: 20px; }
+.status { color: #d8d8d8; margin-top: 4px; }
+
+.hero { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000 center / cover; margin-top: 20px; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / .45), transparent 40%, transparent 50%, rgb(0 0 0 / .75)); }
+.hero > * { position: absolute; z-index: 1; }
+.hero .where { left: 16px; top: 16px; font-size: 22px; font-weight: 700; line-height: 1.15; }
+.hero .where small { display: block; font-size: 14px; font-weight: 500; color: #ddd; }
+.pill { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 16px; border-radius: 22px; border: 1px solid #555; background: rgb(0 0 0 / .72); font-weight: 600; white-space: nowrap; }
+.hero .pill { right: 12px; top: 12px; }
+.pill .icon { width: 18px; height: 18px; }
+.play { left: 12px; bottom: 10px; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 8px; font-weight: 700; font-size: 18px; }
+.play svg { width: 28px; height: 28px; fill: #fff; stroke: #fff; stroke-width: 3; stroke-linejoin: round; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.big { grid-row: span 2; display: flex; flex-direction: column; }
+.big b { font-size: 76px; line-height: 1; font-weight: 700; margin: auto 0 0; }
+.big .bar { height: 6px; border-radius: 3px; background: var(--raised); margin-top: 14px; overflow: hidden; }
+.big .bar i { display: block; height: 100%; width: 0; background: var(--green); }
+.small b { display: block; font-size: 24px; line-height: 1.2; font-weight: 700; margin-top: 6px; }
+.address { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 16px; font-weight: 600; overflow-wrap: anywhere; text-align: left; min-height: 56px; width: 100%; }
+.address span:last-child { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 12px; background: var(--raised); padding: 0 10px; font-size: 14px; }
+
+.maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.map { text-align: left; padding: 0; overflow: hidden; border: 2px solid transparent; display: block; width: 100%; }
+.map[aria-pressed="true"] { border-color: var(--lime); }
+.map .pic { height: 92px; background: #000 center / cover; display: block; }
+.map .info { display: block; padding: 12px; }
+.map .name { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 18px; gap: 6px; }
+.map .name em { font-style: normal; font-size: 14px; font-weight: 600; color: var(--lime); }
+.map .muted { white-space: pre-line; }
+.map .hours { display: block; font-size: 24px; font-weight: 700; margin: 6px 0 2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--card); color: var(--muted); font-weight: 600; border: 2px solid transparent; }
+.chips button[aria-pressed="true"] { color: var(--text); border-color: var(--lime); }
+.card .chips button { background: var(--raised); }
+.legend { display: flex; gap: 18px; margin: 14px 0 6px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 #chart { position: relative; }
 #chart svg { display: block; width: 100%; height: 220px; }
-#chart text { fill: var(--muted); font-size: 12px; }
-#tip { position: absolute; top: 0; pointer-events: none; background: var(--shade); border: 1px solid var(--lit); padding: 6px 10px; font-size: 13px; white-space: nowrap; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; margin-top: 8px; }
-th, td { text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--lit); }
-th:first-child, td:first-child { text-align: left; overflow-wrap: anywhere; }
-th { color: var(--muted); font-weight: 400; }
-details { margin-top: 12px; }
-summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0; }
-.scroll { max-height: 320px; overflow: auto; }
-#peopleTable table, #logBox table { min-width: 460px; }
-#maps td { white-space: nowrap; }
-#mapFilter { display: flex; flex-wrap: wrap; gap: 8px; }
-.bad { color: var(--bad); }
+#chart text { fill: var(--muted); font-size: 13px; }
+#tip { position: absolute; top: 0; pointer-events: none; background: #000; border-radius: 10px; padding: 6px 10px; font-size: 14px; white-space: nowrap; }
+
+.people { list-style: none; }
+.people li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.people li:first-child { border-top: 0; padding-top: 0; }
+.people .rank { min-width: 22px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.people .who { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 17px; }
+.people .who small { display: block; color: var(--muted); font-size: 14px; font-weight: 500; }
+.people .value { font-weight: 700; font-size: 17px; white-space: nowrap; }
+.note { margin-top: 14px; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--muted); min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 600; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary .icon { width: 18px; height: 18px; }
+details[open] summary .icon { transform: rotate(90deg); }
+.scroll { max-height: 340px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 500; }
+
+nav { position: fixed; inset: auto 0 0; z-index: 5; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav button { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 10px 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+nav button[aria-current="page"] { color: var(--text); }
+nav button[aria-current="page"] .icon { color: var(--lime); }
 [hidden] { display: none !important; }
+
+@media (max-width: 899px) {
+  .view:not(.active) { display: none; }
+}
+@media (min-width: 900px) {
+  nav { display: none; }
+  main { padding: 40px 24px 64px; }
+  h1 { font-size: 40px; }
+  #now .split { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; margin-top: 20px; }
+  #now .split .hero { margin: 0; }
+  #now .split .head { display: none; }
+  #now .split .grid { height: 100%; grid-template-rows: 1fr 1fr auto; }
+  .big b { font-size: 104px; }
+  #stats { display: grid; grid-template-columns: 1fr 1.4fr; gap: 0 24px; align-items: start; }
+  .map .pic { height: 130px; }
+}
 </style>
 </head>
 <body>
+<svg hidden>
+  <symbol id="go" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</svg>
 <main>
-  <section class="panel" aria-label="Dabar serveryje">
-    <h1>Šeškinės serverio statistika</h1>
-    <p class="muted" id="status" role="status" style="margin-bottom:16px">Kraunama…</p>
-    <div class="now">
-      <div class="hero"><b id="humans">–</b><span class="muted"><i class="swatch" style="background:var(--humans)"></i>žmonių žaidžia</span></div>
-      <div><b id="bots">–</b><span class="muted"><i class="swatch" style="background:var(--bots)"></i>botų</span></div>
-      <div><b id="slots">–</b><span class="muted">vietų iš viso</span></div>
-      <div><b id="map">–</b><span class="muted" id="mapFile">mapas</span></div>
-    </div>
-    <div class="join">
-      <a class="btn main" href="steam://connect/95.81.82.16:10350">Prisijungti per Steam</a>
-      <a class="btn" href="https://counter-strike-boost.com/play/95.81.82.16:10350" target="_blank" rel="noopener">Žaisti naršyklėje</a>
-      <button id="copy" type="button">Kopijuoti 95.81.82.16:10350</button>
-    </div>
-  </section>
+  <header>
+    <h1>Šeškinės serveris</h1>
+    <p class="status" id="status" role="status"><i class="dot"></i><span id="statusText">Kraunama…</span></p>
+  </header>
 
-  <section class="panel" id="playersPanel" hidden>
-    <h2>Kas žaidžia</h2>
-    <table><thead><tr><th>Vardas</th><th>Fragai</th><th>Laikas</th></tr></thead><tbody id="players"></tbody></table>
-  </section>
-
-  <section class="panel">
-    <h2>Mapai</h2>
-    <div class="scroll"><table id="mapTable"><thead><tr><th>Mapas</th><th>Sužaista</th><th>Žmonių</th><th>Rekordas</th></tr></thead><tbody id="maps"></tbody></table></div>
-    <p class="muted" style="margin-top:8px">Rekordas – kiek daugiausia žmonių žaidė vienu metu.</p>
-    <p class="muted" style="margin:16px 0 8px">Rodyti žemiau esančią statistiką:</p>
-    <div role="group" aria-label="Mapas" id="mapFilter"></div>
-  </section>
-
-  <section class="panel">
-    <div class="row">
-      <h2 id="chartTitle">Kiek žaidė</h2>
-      <div role="group" aria-label="Laikotarpis" id="ranges">
-        <button type="button" data-range="day" aria-pressed="true">24 val.</button>
-        <button type="button" data-range="week" aria-pressed="false">7 d.</button>
-        <button type="button" data-range="month" aria-pressed="false">30 d.</button>
+  <section class="view active" id="now">
+    <div class="split">
+      <div class="hero" id="hero">
+        <p class="where"><span id="map">–</span><small id="mapFile"></small></p>
+        <a class="pill" href="https://counter-strike-boost.com/play/95.81.82.16:10350" target="_blank" rel="noopener">Žaisti naršyklėje <svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
+        <a class="play" href="steam://connect/95.81.82.16:10350"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg>Prisijungti per Steam</a>
+      </div>
+      <div>
+        <div class="head"><h2>Dabar serveryje</h2></div>
+        <div class="grid">
+          <div class="card big"><span class="muted">Žmonės</span><b id="humans">–</b><span class="bar"><i id="fill"></i></span></div>
+          <div class="card small"><span class="muted">Botai</span><b id="bots">–</b></div>
+          <div class="card small"><span class="muted">Laisvos vietos</span><b id="slots">–</b></div>
+          <button class="card address" id="copy" type="button"><span>95.81.82.16:10350</span><span id="copyText">Kopijuoti</span></button>
+        </div>
       </div>
     </div>
-    <div class="legend muted">
-      <span><i class="swatch" style="background:var(--humans)"></i>Žmonės</span>
-      <span><i class="swatch" style="background:var(--bots)"></i>Botai</span>
+    <div id="playersPanel" hidden>
+      <div class="head"><h2>Kas žaidžia</h2></div>
+      <ul class="card people" id="players"></ul>
     </div>
-    <div id="chart"></div>
-    <p class="muted" id="peak"></p>
-    <details><summary>Rodyti lentelę</summary><div class="scroll">
-      <table><thead><tr><th>Laikas</th><th>Žmonės</th><th>Botai</th><th>Mapas</th></tr></thead><tbody id="rows"></tbody></table>
-    </div></details>
   </section>
 
-  <section class="panel">
-    <h2 id="peopleTitle">Visi prisijungę žmonės</h2>
-    <p class="muted" id="totals"></p>
-    <div class="scroll" id="peopleTable" hidden>
-      <table><thead><tr><th>Vardas</th><th>Sužaista</th><th>Pirmą kartą</th><th>Paskutinį kartą</th></tr></thead><tbody id="people"></tbody></table>
+  <section class="view" id="stats">
+    <div>
+      <div class="head"><h2>Mapai</h2><span class="chips"><button type="button" id="allMaps">Visi mapai</button></span></div>
+      <div class="maps" id="maps"></div>
     </div>
-    <details id="logBox" hidden><summary>Žaidimo logas</summary><div class="scroll">
-      <table><thead><tr><th>Vardas</th><th>Mapas</th><th>Nuo</th><th>Iki</th><th>Trukmė</th></tr></thead><tbody id="log"></tbody></table>
-    </div></details>
-    <p class="muted" style="margin-top:12px">Laikas apytikslis: serveris tikrinamas kas 5–15 min., todėl labai trumpi prisijungimai gali nepatekti. Pakeitęs vardą žaidėjas skaičiuojamas kaip naujas.</p>
+    <div>
+      <div class="head"><h2 id="chartTitle">Aktyvumas</h2></div>
+      <div class="card">
+        <div class="chips" role="group" aria-label="Laikotarpis" id="ranges">
+          <button type="button" data-range="day" aria-pressed="true">24 val.</button>
+          <button type="button" data-range="week" aria-pressed="false">7 d.</button>
+          <button type="button" data-range="month" aria-pressed="false">30 d.</button>
+        </div>
+        <div class="legend muted">
+          <span><i class="swatch" style="background:var(--green)"></i>Žmonės</span>
+          <span><i class="swatch" style="background:var(--bots)"></i>Botai</span>
+        </div>
+        <div id="chart"></div>
+        <p class="muted" id="peak"></p>
+        <details><summary><svg class="icon" aria-hidden="true"><use href="#go"/></svg>Lentelė</summary><div class="scroll">
+          <table><thead><tr><th>Laikas</th><th>Žmonės</th><th>Botai</th><th>Mapas</th></tr></thead><tbody id="rows"></tbody></table>
+        </div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="everyone">
+    <div class="head"><h2>Visi žaidėjai</h2></div>
+    <div class="chips" role="group" aria-label="Mapas" id="mapFilter" style="margin-bottom:10px"></div>
+    <div class="card">
+      <p class="muted" id="totals" style="margin-bottom:14px"></p>
+      <ul class="people" id="people"></ul>
+      <details id="logBox" hidden><summary><svg class="icon" aria-hidden="true"><use href="#go"/></svg>Žaidimo logas</summary><div class="scroll">
+        <table><thead><tr><th>Vardas</th><th>Mapas</th><th>Nuo</th><th>Iki</th><th>Trukmė</th></tr></thead><tbody id="log"></tbody></table>
+      </div></details>
+    </div>
+    <p class="muted note">Laikas apytikslis: serveris tikrinamas kas kelias minutes, todėl labai trumpi prisijungimai gali nepatekti. Pakeitęs vardą žaidėjas skaičiuojamas kaip naujas.</p>
   </section>
 </main>
+
+<nav aria-label="Puslapio dalys" id="tabs">
+  <button type="button" data-view="now" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>Dabar</button>
+  <button type="button" data-view="stats"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-10"/></svg>Statistika</button>
+  <button type="button" data-view="everyone"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Žaidėjai</button>
+</nav>
 
 <script>
 const SOURCES = [
@@ -135,6 +218,7 @@ const day = s => format(s, { year: "numeric", month: "2-digit", day: "2-digit" }
 const length = s => s < HOUR ? `${Math.round(s / 60)} min.` : `${Math.floor(s / HOUR)} val. ${Math.floor(s % HOUR / 60)} min.`;
 // Skirtingos to paties mapo failų versijos rodomos vienu pavadinimu.
 const MAPS = ["Šeškinė", "Centriukas"];
+const PICTURES = { "Šeškinė": "seskine.webp", "Centriukas": "centriukas.webp" };
 const mapLabel = file => !file ? "–" : /seskine/i.test(file) ? "Šeškinė" : /centriuk/i.test(file) ? "Centriukas" : file;
 const onMap = file => mapFilter === null || mapLabel(file) === mapFilter;
 let data = null, range = "day", mapFilter = null;
@@ -185,7 +269,9 @@ function buckets() {
 
 function drawChart() {
   const list = buckets(), box = $("chart");
-  const width = box.clientWidth, height = 220, left = 28, bottom = 24, top = 10;
+  const width = box.clientWidth;
+  if (!width) return;  // skiltis paslėpta
+  const height = 220, left = 28, bottom = 24, top = 10;
   const most = Math.max(4, ...list.map(b => b.best ? b.best.humans + b.best.bots : 0));
   const step = [1, 2, 4, 8].find(s => most / s <= 4) || 8;
   const max = Math.ceil(most / step) * step;
@@ -193,7 +279,7 @@ function drawChart() {
   const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": `Žmonės ir botai ${RANGES[range].name}` });
 
   for (let v = 0; v <= max; v += step) {
-    root.append(svg("line", { x1: left, x2: width, y1: y(v), y2: y(v), stroke: "#4a5243", "stroke-width": 1 }));
+    root.append(svg("line", { x1: left, x2: width, y1: y(v), y2: y(v), stroke: "#333", "stroke-width": 1 }));
     root.append(svg("text", { x: left - 8, y: y(v) + 4, "text-anchor": "end" }, v));
   }
   const every = Math.ceil(list.length / Math.max(3, Math.floor(width / 110)));
@@ -205,14 +291,14 @@ function drawChart() {
     }
     if (item.best) {
       const { humans, bots } = item.best;
-      if (humans) root.append(svg("rect", { x, width: bar, y: y(humans), height: y(0) - y(humans), fill: "var(--humans)" }));
+      if (humans) root.append(svg("rect", { x, width: bar, y: y(humans), height: y(0) - y(humans), rx: Math.min(3, bar / 2), fill: "var(--green)" }));
       if (bots) {
         const gap = humans ? 2 : 0;
-        root.append(svg("rect", { x, width: bar, y: y(humans + bots), height: Math.max(1, y(humans) - y(humans + bots) - gap), fill: "var(--bots)" }));
+        root.append(svg("rect", { x, width: bar, y: y(humans + bots), height: Math.max(1, y(humans) - y(humans + bots) - gap), rx: Math.min(3, bar / 2), fill: "var(--bots)" }));
       }
     }
   });
-  const cursor = svg("rect", { y: top, width: slot, height: height - top - bottom, fill: "#eceee6", opacity: 0.1, visibility: "hidden" });
+  const cursor = svg("rect", { y: top, width: slot, height: height - top - bottom, fill: "#fff", opacity: 0.1, visibility: "hidden" });
   root.append(cursor);
 
   const tip = document.createElement("div");
@@ -244,34 +330,60 @@ function drawChart() {
   ]));
 }
 
-function drawMaps() {
-  const sessions = data.sessions || [], now = data.info ? mapLabel(data.info.map) : null;
-  const labels = [...new Set([...MAPS, ...data.history.filter(r => r[3]).map(r => mapLabel(r[3]))])];
-  fillRows($("maps"), labels.map(label => {
-    const played = sessions.filter(s => mapLabel(s[3]) === label);
-    const most = data.history.reduce((max, r) => mapLabel(r[3]) === label ? Math.max(max, r[1]) : max, 0);
-    return [label + (label === now ? " (dabar)" : ""), length(played.reduce((sum, s) => sum + s[2] - s[1], 0)),
-      new Set(played.map(s => s[0])).size, most];
-  }));
-  $("mapFilter").replaceChildren(...[null, ...labels].map(label => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = label ?? "Visi mapai";
-    button.setAttribute("aria-pressed", label === mapFilter);
-    button.addEventListener("click", () => {
-      mapFilter = label;
-      for (const b of $("mapFilter").children) b.setAttribute("aria-pressed", b === button);
-      drawChart();
-      drawPeople();
-    });
-    return button;
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function fillPeople(list, rows) {
+  list.replaceChildren(...rows.map(([rank, name, detail, value]) => {
+    const item = element("li"), who = element("span", "who", name);
+    if (detail) who.append(element("small", "", detail));
+    if (rank) item.append(element("span", "rank", rank));
+    item.append(who, element("span", "value", value));
+    return item;
   }));
 }
 
+function selectMap(label) {
+  mapFilter = label;
+  drawMaps();
+  drawChart();
+  drawPeople();
+}
+
+function drawMaps() {
+  const sessions = data.sessions || [], now = data.info ? mapLabel(data.info.map) : null;
+  const labels = [...new Set([...MAPS, ...data.history.filter(r => r[3]).map(r => mapLabel(r[3]))])];
+  labels.forEach((label, index) => {
+    const played = sessions.filter(s => mapLabel(s[3]) === label);
+    const most = data.history.reduce((max, r) => mapLabel(r[3]) === label ? Math.max(max, r[1]) : max, 0);
+    // Kortelės perpiešiamos vietoje, kad paspaudus nedingtų klaviatūros fokusas.
+    const card = $("maps").children[index] || $("maps").appendChild(element("button", "card map"));
+    const picture = element("span", "pic"), info = element("span", "info"), name = element("span", "name", label);
+    if (PICTURES[label]) picture.style.backgroundImage = `url(${PICTURES[label]})`;
+    if (label === now) name.append(element("em", "", "dabar"));
+    info.append(name, element("span", "hours", length(played.reduce((sum, s) => sum + s[2] - s[1], 0))),
+      element("span", "muted", `Žaidėjų: ${new Set(played.map(s => s[0])).size}\nRekordas: ${most}`));
+    card.type = "button";
+    card.setAttribute("aria-pressed", label === mapFilter);
+    card.onclick = () => selectMap(label);
+    card.replaceChildren(picture, info);
+  });
+  [null, ...labels].forEach((label, index) => {
+    const chip = $("mapFilter").children[index] || $("mapFilter").appendChild(element("button"));
+    chip.type = "button";
+    chip.textContent = label ?? "Visi mapai";
+    chip.setAttribute("aria-pressed", label === mapFilter);
+    chip.onclick = () => selectMap(label);
+  });
+  $("allMaps").setAttribute("aria-pressed", mapFilter === null);
+}
+
 function drawPeople() {
-  const suffix = mapFilter === null ? "" : `: ${mapFilter}`;
-  $("chartTitle").textContent = `Kiek žaidė${suffix}`;
-  $("peopleTitle").textContent = `Visi prisijungę žmonės${suffix}`;
+  $("chartTitle").textContent = mapFilter === null ? "Aktyvumas" : `Aktyvumas: ${mapFilter}`;
   const sessions = (data.sessions || []).filter(s => onMap(s[3])), people = new Map();
   for (const [name, start, end] of sessions) {
     const person = people.get(name) || { name, seconds: 0, first: start, last: end };
@@ -286,8 +398,9 @@ function drawPeople() {
   $("totals").textContent = list.length
     ? `Skirtingų vardų: ${list.length}. Iš viso sužaista ${length(total)} nuo ${since}.`
     : `Dar niekas nežaidė. Skaičiuojama nuo ${since}.`;
-  $("peopleTable").hidden = $("logBox").hidden = !list.length;
-  fillRows($("people"), list.map(p => [p.name, length(p.seconds), day(p.first), `${day(p.last)} ${clock(p.last)}`]));
+  $("logBox").hidden = !list.length;
+  fillPeople($("people"), list.map((p, i) => [i + 1, p.name,
+    `Pirmą kartą ${day(p.first)}, paskutinį ${day(p.last)} ${clock(p.last)}`, length(p.seconds)]));
   fillRows($("log"), sessions.slice().sort((a, b) => b[1] - a[1])
     .map(([name, start, end, map]) => [name, mapLabel(map), `${day(start)} ${clock(start)}`, clock(end), length(end - start)]));
 }
@@ -296,15 +409,18 @@ function render() {
   const { info, online, players, updated } = data;
   const stale = Date.now() / 1000 - updated > 2 * HOUR;
   $("status").classList.toggle("bad", !online || stale);
-  $("status").textContent = `${online ? "Serveris veikia" : "Serveris neatsakė"}, tikrinta ${ago(updated)} (${clock(updated)})`
+  $("statusText").textContent = `${online ? "Veikia" : "Neatsako"}, tikrinta ${ago(updated)} (${clock(updated)})`
     + (stale ? ". Duomenys seni." : "");
   $("humans").textContent = info ? info.humans : "–";
   $("bots").textContent = info ? info.bots : "–";
-  $("slots").textContent = info ? info.max : "–";
+  $("slots").textContent = info ? `${info.max - info.humans - info.bots} iš ${info.max}` : "–";
+  $("fill").style.width = info ? `${100 * info.humans / info.max}%` : "0";
   $("map").textContent = info ? mapLabel(info.map) : "–";
-  $("mapFile").textContent = info ? `mapas (${info.map})` : "mapas";
+  $("mapFile").textContent = info ? info.map : "";
+  const picture = info && PICTURES[mapLabel(info.map)];
+  $("hero").style.backgroundImage = picture ? `url(${picture})` : "url(fonas.webp)";
   $("playersPanel").hidden = !players.length;
-  fillRows($("players"), players.map(p => [p.name, p.score, p.bot ? "botas" : length(p.seconds)]));
+  fillPeople($("players"), players.map(p => [null, p.name, p.bot ? "Botas" : `Žaidžia ${length(p.seconds)}`, `${p.score} fragų`]));
   drawMaps();
   drawChart();
   drawPeople();
@@ -320,7 +436,7 @@ async function load() {
     } catch { /* bandome kitą šaltinį */ }
   }
   if (!data) {
-    $("status").textContent = "Nepavyko gauti duomenų. Pabandyk perkrauti puslapį.";
+    $("statusText").textContent = "Nepavyko gauti duomenų. Pabandyk perkrauti puslapį.";
     $("status").classList.add("bad");
   }
 }
@@ -333,9 +449,19 @@ $("ranges").addEventListener("click", event => {
   if (data) drawChart();
 });
 $("copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText("95.81.82.16:10350"); $("copy").textContent = "Nukopijuota"; }
-  catch { $("copy").textContent = "Nepavyko nukopijuoti"; }
-  setTimeout(() => { $("copy").textContent = "Kopijuoti 95.81.82.16:10350"; }, 2000);
+  try { await navigator.clipboard.writeText("95.81.82.16:10350"); $("copyText").textContent = "Nukopijuota"; }
+  catch { $("copyText").textContent = "Nepavyko nukopijuoti"; }
+  setTimeout(() => { $("copyText").textContent = "Kopijuoti"; }, 2000);
+});
+$("allMaps").addEventListener("click", () => { if (data) selectMap(null); });
+$("tabs").addEventListener("click", event => {
+  const tab = event.target.closest("button");
+  if (!tab) return;
+  for (const b of $("tabs").children) b.toggleAttribute("aria-current", false);
+  tab.setAttribute("aria-current", "page");
+  for (const view of document.querySelectorAll(".view")) view.classList.toggle("active", view.id === tab.dataset.view);
+  scrollTo(0, 0);
+  if (data) drawChart();
 });
 addEventListener("resize", () => { if (data) drawChart(); });
 load();
