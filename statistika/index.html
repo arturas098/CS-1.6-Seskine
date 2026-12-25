@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Šeškinės serverio statistika</title>
+<meta name="description" content="Kiek žmonių ir botų dabar žaidžia CS 1.6 Šeškinės serveryje.">
+<style>
+:root {
+  color-scheme: dark;
+  --page: #1f231c; --panel: #2b3027; --lit: #4a5243; --shade: #14170f;
+  --text: #eceee6; --muted: #aab19f; --humans: #d08a1c; --bots: #5b8fe0; --bad: #ef8a80;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 Tahoma, Verdana, "DejaVu Sans", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 24px; line-height: 1.25; margin: 0 0 4px; text-wrap: balance; }
+h2 { font-size: 16px; margin: 0; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: 14px; }
+.panel { background: var(--panel); border: 1px solid; border-color: var(--lit) var(--shade) var(--shade) var(--lit); padding: 16px; margin-top: 16px; }
+.now { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: flex-end; }
+.now b { display: block; font-size: 24px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+.now .hero b { font-size: 64px; line-height: 1; }
+.swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+.join { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+button, .btn { font: inherit; font-size: 14px; min-height: 44px; padding: 10px 16px; color: var(--text); background: var(--panel); border: 1px solid; border-color: var(--lit) var(--shade) var(--shade) var(--lit); text-decoration: none; cursor: pointer; }
+button:hover, .btn:hover { background: #363d31; }
+button:active, .btn:active, button[aria-pressed="true"] { border-color: var(--shade) var(--lit) var(--lit) var(--shade); background: var(--page); }
+.btn.main { background: var(--humans); color: #17130a; font-weight: 700; }
+.btn.main:hover { background: #e09b2e; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 4px; }
+#chart { position: relative; }
+#chart svg { display: block; width: 100%; height: 220px; }
+#chart text { fill: var(--muted); font-size: 12px; }
+#tip { position: absolute; top: 0; pointer-events: none; background: var(--shade); border: 1px solid var(--lit); padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; margin-top: 8px; }
+th, td { text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--lit); }
+th:first-child, td:first-child { text-align: left; overflow-wrap: anywhere; }
+th { color: var(--muted); font-weight: 400; }
+details { margin-top: 12px; }
+summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0; }
+.scroll { max-height: 320px; overflow: auto; }
+.bad { color: var(--bad); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Šeškinės serverio statistika</h1>
+  <p class="muted" id="status" role="status">Kraunama…</p>
+
+  <section class="panel" aria-label="Dabar serveryje">
+    <div class="now">
+      <div class="hero"><b id="humans">–</b><span class="muted"><i class="swatch" style="background:var(--humans)"></i>žmonių žaidžia</span></div>
+      <div><b id="bots">–</b><span class="muted"><i class="swatch" style="background:var(--bots)"></i>botų</span></div>
+      <div><b id="slots">–</b><span class="muted">vietų iš viso</span></div>
+      <div><b id="map">–</b><span class="muted">mapas</span></div>
+    </div>
+    <div class="join">
+      <a class="btn main" href="steam://connect/95.81.82.16:10350">Prisijungti per Steam</a>
+      <button id="copy" type="button">Kopijuoti 95.81.82.16:10350</button>
+    </div>
+  </section>
+
+  <section class="panel" id="playersPanel" hidden>
+    <h2>Kas žaidžia</h2>
+    <p class="muted">Sąraše yra ir botai.</p>
+    <table><thead><tr><th>Vardas</th><th>Fragai</th><th>Laikas</th></tr></thead><tbody id="players"></tbody></table>
+  </section>
+
+  <section class="panel">
+    <div class="row">
+      <h2>Kiek žaidė</h2>
+      <div role="group" aria-label="Laikotarpis" id="ranges">
+        <button type="button" data-range="day" aria-pressed="true">24 val.</button>
+        <button type="button" data-range="week" aria-pressed="false">7 d.</button>
+        <button type="button" data-range="month" aria-pressed="false">30 d.</button>
+      </div>
+    </div>
+    <div class="legend muted">
+      <span><i class="swatch" style="background:var(--humans)"></i>Žmonės</span>
+      <span><i class="swatch" style="background:var(--bots)"></i>Botai</span>
+    </div>
+    <div id="chart"></div>
+    <p class="muted" id="peak"></p>
+    <details><summary>Rodyti lentelę</summary><div class="scroll">
+      <table><thead><tr><th>Laikas</th><th>Žmonės</th><th>Botai</th><th>Mapas</th></tr></thead><tbody id="rows"></tbody></table>
+    </div></details>
+  </section>
+</main>
+
+<script>
+const SOURCES = [
+  ["https://raw.githubusercontent.com/arturas098/CS-1.6-Seskine/stats-data/stats.json", {}],
+  ["https://api.github.com/repos/arturas098/CS-1.6-Seskine/contents/stats.json?ref=stats-data", { Accept: "application/vnd.github.raw+json" }],
+];
+const HOUR = 3600;
+const RANGES = {
+  day: { bucket: HOUR / 2, count: 48, name: "per 24 val." },
+  week: { bucket: 3 * HOUR, count: 56, name: "per 7 d." },
+  month: { bucket: 24 * HOUR, count: 30, name: "per 30 d." },
+};
+const $ = id => document.getElementById(id);
+const format = (seconds, options) => new Intl.DateTimeFormat("lt-LT", options).format(seconds * 1000);
+const clock = s => format(s, { hour: "2-digit", minute: "2-digit" });
+const date = s => format(s, { month: "2-digit", day: "2-digit" });
+let data = null, range = "day";
+
+function ago(seconds) {
+  const minutes = Math.max(0, Math.round((Date.now() / 1000 - seconds) / 60));
+  if (minutes < 1) return "ką tik";
+  if (minutes < 60) return `prieš ${minutes} min.`;
+  if (minutes < 1440) return `prieš ${Math.round(minutes / 60)} val.`;
+  return `prieš ${Math.round(minutes / 1440)} d.`;
+}
+
+function fillRows(body, rows) {
+  body.replaceChildren(...rows.map(cells => {
+    const tr = document.createElement("tr");
+    for (const cell of cells) tr.insertCell().textContent = cell;
+    return tr;
+  }));
+}
+
+function svg(tag, attrs, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const key in attrs) node.setAttribute(key, attrs[key]);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// Kiekvienam laiko tarpui imamas momentas, kai žaidė daugiausia žmonių.
+function buckets() {
+  const { bucket, count } = RANGES[range];
+  const offset = -new Date().getTimezoneOffset() * 60;
+  const last = Math.floor((Date.now() / 1000 + offset) / bucket);
+  const list = Array.from({ length: count }, (_, i) => ({
+    start: (last - count + 1 + i) * bucket - offset, checked: false, best: null,
+  }));
+  for (const [time, humans, bots] of data.history) {
+    const item = list[Math.floor((time + offset) / bucket) - last + count - 1];
+    if (!item) continue;
+    item.checked = true;
+    if (humans === null) continue;
+    if (!item.best || humans > item.best.humans || (humans === item.best.humans && bots > item.best.bots)) {
+      item.best = { humans, bots, time };
+    }
+  }
+  return list;
+}
+
+function drawChart() {
+  const list = buckets(), box = $("chart");
+  const width = box.clientWidth, height = 220, left = 28, bottom = 24, top = 10;
+  const most = Math.max(4, ...list.map(b => b.best ? b.best.humans + b.best.bots : 0));
+  const step = [1, 2, 4, 8].find(s => most / s <= 4) || 8;
+  const max = Math.ceil(most / step) * step;
+  const slot = (width - left) / list.length, y = v => top + (height - top - bottom) * (1 - v / max);
+  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": `Žmonės ir botai ${RANGES[range].name}` });
+
+  for (let v = 0; v <= max; v += step) {
+    root.append(svg("line", { x1: left, x2: width, y1: y(v), y2: y(v), stroke: "#4a5243", "stroke-width": 1 }));
+    root.append(svg("text", { x: left - 8, y: y(v) + 4, "text-anchor": "end" }, v));
+  }
+  const every = Math.ceil(list.length / Math.max(3, Math.floor(width / 110)));
+  const bar = Math.min(24, Math.max(2, slot - 2));
+  list.forEach((item, i) => {
+    const x = left + i * slot + (slot - bar) / 2;
+    if (i % every === 0 && left + i * slot < width - 40) {
+      root.append(svg("text", { x: left + i * slot, y: height - 6 }, range === "day" ? clock(item.start) : date(item.start)));
+    }
+    if (item.best) {
+      const { humans, bots } = item.best;
+      if (humans) root.append(svg("rect", { x, width: bar, y: y(humans), height: y(0) - y(humans), fill: "var(--humans)" }));
+      if (bots) {
+        const gap = humans ? 2 : 0;
+        root.append(svg("rect", { x, width: bar, y: y(humans + bots), height: Math.max(1, y(humans) - y(humans + bots) - gap), fill: "var(--bots)" }));
+      }
+    }
+  });
+  const cursor = svg("rect", { y: top, width: slot, height: height - top - bottom, fill: "#eceee6", opacity: 0.1, visibility: "hidden" });
+  root.append(cursor);
+
+  const tip = document.createElement("div");
+  tip.id = "tip"; tip.hidden = true;
+  root.addEventListener("pointermove", event => {
+    const px = event.clientX - root.getBoundingClientRect().left;
+    const i = Math.min(list.length - 1, Math.max(0, Math.floor((px - left) / slot)));
+    const item = list[i];
+    const when = range === "month" ? date(item.start) : `${date(item.start)} ${clock(item.start)}`;
+    const what = item.best ? `žmonių ${item.best.humans}, botų ${item.best.bots}`
+      : item.checked ? "serveris neatsakė" : "nėra duomenų";
+    tip.textContent = `${when}: ${what}`;
+    tip.hidden = false;
+    tip.style.left = `${Math.max(0, Math.min(width - tip.offsetWidth, left + i * slot - tip.offsetWidth / 2))}px`;
+    cursor.setAttribute("x", left + i * slot);
+    cursor.setAttribute("visibility", "visible");
+  });
+  root.addEventListener("pointerleave", () => { tip.hidden = true; cursor.setAttribute("visibility", "hidden"); });
+  box.replaceChildren(root, tip);
+
+  const start = list[0].start;
+  const rows = data.history.filter(r => r[0] >= start);
+  const peak = rows.filter(r => r[1] > 0).reduce((a, r) => !a || r[1] > a[1] ? r : a, null);
+  $("peak").textContent = peak
+    ? `Daugiausia žmonių ${RANGES[range].name}: ${peak[1]} (${date(peak[0])} ${clock(peak[0])}).`
+    : `Žmonių ${RANGES[range].name} dar neužfiksuota. Duomenys renkami nuo ${date(data.history[0][0])} ${clock(data.history[0][0])}.`;
+  fillRows($("rows"), rows.slice().reverse().map(r => [
+    `${date(r[0])} ${clock(r[0])}`, r[1] ?? "–", r[2] ?? "–", r[3] ?? "neatsakė",
+  ]));
+}
+
+function render() {
+  const { info, online, players, updated } = data;
+  const stale = Date.now() / 1000 - updated > 2 * HOUR;
+  $("status").classList.toggle("bad", !online || stale);
+  $("status").textContent = `${online ? "Serveris veikia" : "Serveris neatsakė"}, tikrinta ${ago(updated)} (${clock(updated)})`
+    + (stale ? ". Duomenys seni." : "");
+  $("humans").textContent = info ? info.humans : "–";
+  $("bots").textContent = info ? info.bots : "–";
+  $("slots").textContent = info ? info.max : "–";
+  $("map").textContent = info ? info.map : "–";
+  $("playersPanel").hidden = !players.length;
+  fillRows($("players"), players.map(p => [p.name, p.score, `${p.min} min.`]));
+  drawChart();
+}
+
+async function load() {
+  for (const [url, headers] of SOURCES) {
+    try {
+      const response = await fetch(url, { headers });
+      if (!response.ok) continue;
+      data = await response.json();
+      return render();
+    } catch { /* bandome kitą šaltinį */ }
+  }
+  if (!data) {
+    $("status").textContent = "Nepavyko gauti duomenų. Pabandyk perkrauti puslapį.";
+    $("status").classList.add("bad");
+  }
+}
+
+$("ranges").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  range = button.dataset.range;
+  for (const b of $("ranges").children) b.setAttribute("aria-pressed", b === button);
+  if (data) drawChart();
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText("95.81.82.16:10350"); $("copy").textContent = "Nukopijuota"; }
+  catch { $("copy").textContent = "Nepavyko nukopijuoti"; }
+  setTimeout(() => { $("copy").textContent = "Kopijuoti 95.81.82.16:10350"; }, 2000);
+});
+addEventListener("resize", () => { if (data) drawChart(); });
+load();
+setInterval(load, 2 * 60 * 1000);
+</script>
+</body>
+</html>

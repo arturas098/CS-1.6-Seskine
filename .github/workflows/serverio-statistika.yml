@@ -5,7 +5,7 @@ on:
     - cron: "3-59/10 * * * *"
   workflow_dispatch:
   push:
-    branches: [main, serverio-statistika]
+    branches: [main]
     paths:
       - statistika/query.py
       - .github/workflows/serverio-statistika.yml

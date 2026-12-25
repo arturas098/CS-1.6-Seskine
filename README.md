@@ -4,6 +4,7 @@
 
 - [de_seskine V03](v03.html)
 - [de_centriukas V01](de_centriukas/index.html)
+- [Serverio statistika](statistika/index.html) – kiek žmonių ir botų žaidžia; duomenis į šaką `stats-data` rašo GitHub Actions (`.github/workflows/serverio-statistika.yml`)
 
 - `index.html` – interaktyvi 3D peržiūra naršyklėje (atsidaryk failą naršyklėje).
 
