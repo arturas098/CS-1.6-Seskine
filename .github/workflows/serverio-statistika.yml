@@ -1,0 +1,47 @@
+name: Serverio statistika
+
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main, serverio-statistika]
+    paths:
+      - statistika/query.py
+      - .github/workflows/serverio-statistika.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: serverio-statistika
+
+jobs:
+  query:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SERVER: "95.81.82.16:10350"
+      DATA_BRANCH: stats-data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: statistika
+      - name: Apklausti serverį ir įrašyti rezultatą
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/data"
+          # Jei šaka yra, bet jos nepavyko parsisiųsti, sustojame, kad neištrintume istorijos.
+          if [ -n "$(git ls-remote --heads origin "$DATA_BRANCH")" ]; then
+            git fetch --depth=1 origin "$DATA_BRANCH"
+            git show FETCH_HEAD:stats.json > "$RUNNER_TEMP/data/stats.json"
+          fi
+          python3 statistika/query.py "$SERVER" "$RUNNER_TEMP/data/stats.json"
+          # Duomenų šakoje visada laikomas vienas commit, kad repo neaugtų.
+          cd "$RUNNER_TEMP/data"
+          git init -q -b "$DATA_BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.json
+          git commit -q -m "Serverio statistika"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$DATA_BRANCH"
