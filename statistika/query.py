@@ -88,23 +88,24 @@ def mark_bots(players, count, known):
         player["bot"] = index < count
 
 
-def log_sessions(sessions, players, now):
-    """Prisijungimų žurnalas: [vardas, prisijungė, paskutinį kartą matytas]."""
+def log_sessions(sessions, players, map_name, now):
+    """Žaidimo žurnalas: [vardas, nuo, iki, mapas, prisijungimo laikas].
+
+    Pasikeitus mapui tas pats prisijungimas tęsiamas nauja eilute, todėl
+    kiekvieno mapo valandas galima sumuoti atskirai.
+    """
     for player in players:
         if player["bot"]:
             continue
-        start = now - player["seconds"]
-        for row in reversed(sessions):
-            if row[0] == player["name"]:
-                if abs(row[1] - start) <= SAME_SESSION:
-                    row[2] = now
-                    break
-                # Laikai negali persidengti, kitaip valandos būtų skaičiuojamos dukart.
-                start = max(start, row[2])
-                sessions.append([player["name"], start, now])
-                break
-        else:
-            sessions.append([player["name"], start, now])
+        name, joined = player["name"], now - player["seconds"]
+        last = next((row for row in reversed(sessions) if row[0] == name), None)
+        same = last is not None and abs(last[4] - joined) <= SAME_SESSION
+        if same and last[3] == map_name:
+            last[2] = now
+            continue
+        # Laikai negali persidengti, kitaip valandos būtų skaičiuojamos dukart.
+        start = max(joined, last[2]) if last else joined
+        sessions.append([name, start, now, map_name, last[4] if same else joined])
 
 
 def attempt(fn, address):
@@ -138,7 +139,7 @@ def main():
     players = (attempt(query_players, address) if info else None) or []
     if info:
         mark_bots(players, info["bots"], bot_names)
-        log_sessions(sessions, players, now)
+        log_sessions(sessions, players, info["map"], now)
 
     # Istorijos eilutė: [laikas, žmonės, botai, mapas]; neatsakius – [laikas, null, null, null].
     history = [row for row in history if row[0] > now - KEEP_DAYS * 86400]

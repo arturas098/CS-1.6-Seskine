@@ -44,6 +44,8 @@ details { margin-top: 12px; }
 summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0; }
 .scroll { max-height: 320px; overflow: auto; }
 #peopleTable table, #logBox table { min-width: 460px; }
+#maps td { white-space: nowrap; }
+#mapFilter { display: flex; flex-wrap: wrap; gap: 8px; }
 .bad { color: var(--bad); }
 [hidden] { display: none !important; }
 </style>
@@ -58,7 +60,7 @@ summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0;
       <div class="hero"><b id="humans">–</b><span class="muted"><i class="swatch" style="background:var(--humans)"></i>žmonių žaidžia</span></div>
       <div><b id="bots">–</b><span class="muted"><i class="swatch" style="background:var(--bots)"></i>botų</span></div>
       <div><b id="slots">–</b><span class="muted">vietų iš viso</span></div>
-      <div><b id="map">–</b><span class="muted">mapas</span></div>
+      <div><b id="map">–</b><span class="muted" id="mapFile">mapas</span></div>
     </div>
     <div class="join">
       <a class="btn main" href="steam://connect/95.81.82.16:10350">Prisijungti per Steam</a>
@@ -72,8 +74,16 @@ summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0;
   </section>
 
   <section class="panel">
+    <h2>Mapai</h2>
+    <div class="scroll"><table id="mapTable"><thead><tr><th>Mapas</th><th>Sužaista</th><th>Žmonių</th><th>Rekordas</th></tr></thead><tbody id="maps"></tbody></table></div>
+    <p class="muted" style="margin-top:8px">Rekordas – kiek daugiausia žmonių žaidė vienu metu.</p>
+    <p class="muted" style="margin:16px 0 8px">Rodyti žemiau esančią statistiką:</p>
+    <div role="group" aria-label="Mapas" id="mapFilter"></div>
+  </section>
+
+  <section class="panel">
     <div class="row">
-      <h2>Kiek žaidė</h2>
+      <h2 id="chartTitle">Kiek žaidė</h2>
       <div role="group" aria-label="Laikotarpis" id="ranges">
         <button type="button" data-range="day" aria-pressed="true">24 val.</button>
         <button type="button" data-range="week" aria-pressed="false">7 d.</button>
@@ -92,13 +102,13 @@ summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0;
   </section>
 
   <section class="panel">
-    <h2>Visi prisijungę žmonės</h2>
+    <h2 id="peopleTitle">Visi prisijungę žmonės</h2>
     <p class="muted" id="totals"></p>
     <div class="scroll" id="peopleTable" hidden>
       <table><thead><tr><th>Vardas</th><th>Sužaista</th><th>Pirmą kartą</th><th>Paskutinį kartą</th></tr></thead><tbody id="people"></tbody></table>
     </div>
-    <details id="logBox" hidden><summary>Prisijungimų logas</summary><div class="scroll">
-      <table><thead><tr><th>Vardas</th><th>Prisijungė</th><th>Matytas iki</th><th>Trukmė</th></tr></thead><tbody id="log"></tbody></table>
+    <details id="logBox" hidden><summary>Žaidimo logas</summary><div class="scroll">
+      <table><thead><tr><th>Vardas</th><th>Mapas</th><th>Nuo</th><th>Iki</th><th>Trukmė</th></tr></thead><tbody id="log"></tbody></table>
     </div></details>
     <p class="muted" style="margin-top:12px">Laikas apytikslis: serveris tikrinamas kas 5–15 min., todėl labai trumpi prisijungimai gali nepatekti. Pakeitęs vardą žaidėjas skaičiuojamas kaip naujas.</p>
   </section>
@@ -121,7 +131,11 @@ const clock = s => format(s, { hour: "2-digit", minute: "2-digit" });
 const date = s => format(s, { month: "2-digit", day: "2-digit" });
 const day = s => format(s, { year: "numeric", month: "2-digit", day: "2-digit" });
 const length = s => s < HOUR ? `${Math.round(s / 60)} min.` : `${Math.floor(s / HOUR)} val. ${Math.floor(s % HOUR / 60)} min.`;
-let data = null, range = "day";
+// Skirtingos to paties mapo failų versijos rodomos vienu pavadinimu.
+const MAPS = ["Šeškinė", "Centriukas"];
+const mapLabel = file => !file ? "–" : /seskine/i.test(file) ? "Šeškinė" : /centriuk/i.test(file) ? "Centriukas" : file;
+const onMap = file => mapFilter === null || mapLabel(file) === mapFilter;
+let data = null, range = "day", mapFilter = null;
 
 function ago(seconds) {
   const minutes = Math.max(0, Math.round((Date.now() / 1000 - seconds) / 60));
@@ -154,11 +168,12 @@ function buckets() {
   const list = Array.from({ length: count }, (_, i) => ({
     start: (last - count + 1 + i) * bucket - offset, checked: false, best: null,
   }));
-  for (const [time, humans, bots] of data.history) {
+  for (const [time, humans, bots, map] of data.history) {
     const item = list[Math.floor((time + offset) / bucket) - last + count - 1];
     if (!item) continue;
+    if (humans === null) { item.checked = true; continue; }
+    if (!onMap(map)) { item.other = true; continue; }
     item.checked = true;
-    if (humans === null) continue;
     if (!item.best || humans > item.best.humans || (humans === item.best.humans && bots > item.best.bots)) {
       item.best = { humans, bots, time };
     }
@@ -206,7 +221,7 @@ function drawChart() {
     const item = list[i];
     const when = range === "month" ? date(item.start) : `${date(item.start)} ${clock(item.start)}`;
     const what = item.best ? `žmonių ${item.best.humans}, botų ${item.best.bots}`
-      : item.checked ? "serveris neatsakė" : "nėra duomenų";
+      : item.other ? "buvo kitas mapas" : item.checked ? "serveris neatsakė" : "nėra duomenų";
     tip.textContent = `${when}: ${what}`;
     tip.hidden = false;
     tip.style.left = `${Math.max(0, Math.min(width - tip.offsetWidth, left + i * slot - tip.offsetWidth / 2))}px`;
@@ -217,18 +232,45 @@ function drawChart() {
   box.replaceChildren(root, tip);
 
   const start = list[0].start;
-  const rows = data.history.filter(r => r[0] >= start);
+  const rows = data.history.filter(r => r[0] >= start && (r[1] === null || onMap(r[3])));
   const peak = rows.filter(r => r[1] > 0).reduce((a, r) => !a || r[1] > a[1] ? r : a, null);
   $("peak").textContent = peak
     ? `Daugiausia žmonių ${RANGES[range].name}: ${peak[1]} (${date(peak[0])} ${clock(peak[0])}).`
     : `Žmonių ${RANGES[range].name} dar neužfiksuota. Duomenys renkami nuo ${date(data.history[0][0])} ${clock(data.history[0][0])}.`;
   fillRows($("rows"), rows.slice().reverse().map(r => [
-    `${date(r[0])} ${clock(r[0])}`, r[1] ?? "–", r[2] ?? "–", r[3] ?? "neatsakė",
+    `${date(r[0])} ${clock(r[0])}`, r[1] ?? "–", r[2] ?? "–", r[3] ? mapLabel(r[3]) : "neatsakė",
   ]));
 }
 
+function drawMaps() {
+  const sessions = data.sessions || [], now = data.info ? mapLabel(data.info.map) : null;
+  const labels = [...new Set([...MAPS, ...data.history.filter(r => r[3]).map(r => mapLabel(r[3]))])];
+  fillRows($("maps"), labels.map(label => {
+    const played = sessions.filter(s => mapLabel(s[3]) === label);
+    const most = data.history.reduce((max, r) => mapLabel(r[3]) === label ? Math.max(max, r[1]) : max, 0);
+    return [label + (label === now ? " (dabar)" : ""), length(played.reduce((sum, s) => sum + s[2] - s[1], 0)),
+      new Set(played.map(s => s[0])).size, most];
+  }));
+  $("mapFilter").replaceChildren(...[null, ...labels].map(label => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label ?? "Visi mapai";
+    button.setAttribute("aria-pressed", label === mapFilter);
+    button.addEventListener("click", () => {
+      mapFilter = label;
+      for (const b of $("mapFilter").children) b.setAttribute("aria-pressed", b === button);
+      drawChart();
+      drawPeople();
+    });
+    return button;
+  }));
+}
+
 function drawPeople() {
-  const sessions = data.sessions || [], people = new Map();
+  const suffix = mapFilter === null ? "" : `: ${mapFilter}`;
+  $("chartTitle").textContent = `Kiek žaidė${suffix}`;
+  $("peopleTitle").textContent = `Visi prisijungę žmonės${suffix}`;
+  const sessions = (data.sessions || []).filter(s => onMap(s[3])), people = new Map();
   for (const [name, start, end] of sessions) {
     const person = people.get(name) || { name, seconds: 0, first: start, last: end };
     person.seconds += end - start;
@@ -241,11 +283,11 @@ function drawPeople() {
   const since = `${day(data.history[0][0])} ${clock(data.history[0][0])}`;
   $("totals").textContent = list.length
     ? `Skirtingų vardų: ${list.length}. Iš viso sužaista ${length(total)} nuo ${since}.`
-    : `Dar niekas neprisijungė. Skaičiuojama nuo ${since}.`;
+    : `Dar niekas nežaidė. Skaičiuojama nuo ${since}.`;
   $("peopleTable").hidden = $("logBox").hidden = !list.length;
   fillRows($("people"), list.map(p => [p.name, length(p.seconds), day(p.first), `${day(p.last)} ${clock(p.last)}`]));
   fillRows($("log"), sessions.slice().sort((a, b) => b[1] - a[1])
-    .map(([name, start, end]) => [name, `${day(start)} ${clock(start)}`, clock(end), length(end - start)]));
+    .map(([name, start, end, map]) => [name, mapLabel(map), `${day(start)} ${clock(start)}`, clock(end), length(end - start)]));
 }
 
 function render() {
@@ -257,9 +299,11 @@ function render() {
   $("humans").textContent = info ? info.humans : "–";
   $("bots").textContent = info ? info.bots : "–";
   $("slots").textContent = info ? info.max : "–";
-  $("map").textContent = info ? info.map : "–";
+  $("map").textContent = info ? mapLabel(info.map) : "–";
+  $("mapFile").textContent = info ? `mapas (${info.map})` : "mapas";
   $("playersPanel").hidden = !players.length;
   fillRows($("players"), players.map(p => [p.name, p.score, p.bot ? "botas" : length(p.seconds)]));
+  drawMaps();
   drawChart();
   drawPeople();
 }
