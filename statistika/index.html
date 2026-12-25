@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c0c0c">
+<meta name="theme-color" content="#000000">
 <title>Šeškinės serverio statistika</title>
 <meta name="description" content="Kiek žmonių ir botų dabar žaidžia CS 1.6 Šeškinės serveryje.">
 <style>
@@ -15,14 +15,12 @@
 @font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url("barlow-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA; }
 :root {
   color-scheme: dark;
-  --page: #0c0c0c; --card: #1c1c1c; --raised: #2c2c2c; --line: #333;
+  --page: #000; --card: #1c1c1c; --raised: #2c2c2c; --line: #333;
   --text: #fff; --muted: #a3a3a3; --green: #0aac23; --lime: #2fd048; --bots: #338ced; --bad: #ff7b72;
 }
 * { box-sizing: border-box; }
 html { background: var(--page); }
 body { margin: 0; color: var(--text); font: 500 16px/1.4 Barlow, Roboto, sans-serif; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: -1; background: linear-gradient(rgb(12 12 12 / .58), rgb(12 12 12 / .58)), url("plakatas.webp") center top / cover no-repeat; }
-h1, .status, .head h2 { text-shadow: 0 1px 3px #000, 0 0 12px rgb(0 0 0 / .7); }
 main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 112px; }
 h1, h2, p, ul { margin: 0; padding: 0; }
 h1 { font-size: 30px; line-height: 1.15; font-weight: 700; }
@@ -420,7 +418,7 @@ function render() {
   $("map").textContent = info ? mapLabel(info.map) : "–";
   $("mapFile").textContent = info ? info.map : "";
   const picture = info && PICTURES[mapLabel(info.map)];
-  $("hero").style.backgroundImage = picture ? `url(${picture})` : "url(plakatas.webp)";
+  $("hero").style.backgroundImage = picture ? `url(${picture})` : "none";
   $("playersPanel").hidden = !players.length;
   fillPeople($("players"), players.map(p => [null, p.name, p.bot ? "Botas" : `Žaidžia ${length(p.seconds)}`, `${p.score} fragų`]));
   drawMaps();
