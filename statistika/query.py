@@ -10,7 +10,8 @@ import struct
 import sys
 import time
 
-KEEP_DAYS = 60
+KEEP_DAYS = 365
+SAME_SESSION = 60  # tiek sekundžių gali skirtis apskaičiuota to paties prisijungimo pradžia
 TRIES = 4
 TIMEOUT = 4
 HEADER = b"\xff\xff\xff\xff"
@@ -67,8 +68,43 @@ def query_players(sock):
         score, seconds = struct.unpack_from("<if", data, pos)
         pos += 8
         if name:
-            players.append({"name": name, "score": score, "min": int(seconds // 60)})
+            players.append({"name": name, "score": score, "seconds": max(0, int(seconds))})
     return sorted(players, key=lambda p: -p["score"])
+
+
+def mark_bots(players, count, known):
+    """Pažymi botus: A2S jų neatskiria, bet variklis botams nenustato prisijungimo laiko.
+
+    Todėl boto „laikas“ yra visas serverio veikimo laikas, vienodas visiems botams ir
+    ilgesnis už bet kurio žmogaus. Taip atpažinti vardai įsimenami, nes po žmogaus į tą
+    pačią vietą atėjęs botas gali paveldėti jo laiką.
+    """
+    longest = max((p["seconds"] for p in players), default=0)
+    same = [p["name"] for p in players if longest - p["seconds"] <= 2]
+    if 2 <= len(same) <= count:
+        known.update(same)
+    ranked = sorted(players, key=lambda p: (p["name"] in known, p["seconds"]), reverse=True)
+    for index, player in enumerate(ranked):
+        player["bot"] = index < count
+
+
+def log_sessions(sessions, players, now):
+    """Prisijungimų žurnalas: [vardas, prisijungė, paskutinį kartą matytas]."""
+    for player in players:
+        if player["bot"]:
+            continue
+        start = now - player["seconds"]
+        for row in reversed(sessions):
+            if row[0] == player["name"]:
+                if abs(row[1] - start) <= SAME_SESSION:
+                    row[2] = now
+                    break
+                # Laikai negali persidengti, kitaip valandos būtų skaičiuojamos dukart.
+                start = max(start, row[2])
+                sessions.append([player["name"], start, now])
+                break
+        else:
+            sessions.append([player["name"], start, now])
 
 
 def attempt(fn, address):
@@ -89,14 +125,20 @@ def main():
     host, port = target.rsplit(":", 1)
     address = (host, int(port))
 
-    history = []
+    old = {}
     if os.path.exists(path):
         with open(path, encoding="utf-8") as file:
-            history = json.load(file)["history"]
+            old = json.load(file)
+    history = old.get("history", [])
+    sessions = old.get("sessions", [])
+    bot_names = set(old.get("botNames", []))
 
     now = int(time.time())
     info = attempt(query_info, address)
-    players = attempt(query_players, address) if info else None
+    players = (attempt(query_players, address) if info else None) or []
+    if info:
+        mark_bots(players, info["bots"], bot_names)
+        log_sessions(sessions, players, now)
 
     # Istorijos eilutė: [laikas, žmonės, botai, mapas]; neatsakius – [laikas, null, null, null].
     history = [row for row in history if row[0] > now - KEEP_DAYS * 86400]
@@ -104,18 +146,19 @@ def main():
         [now, info["humans"], info["bots"], info["map"]] if info else [now, None, None, None]
     )
 
-    # Žaidėjų vardai saugomi tik dabartiniai, istorijoje lieka vien skaičiai.
     result = {
         "server": target,
         "updated": now,
         "online": info is not None,
         "info": info,
-        "players": players or [],
+        "players": players,
+        "botNames": sorted(bot_names),
+        "sessions": sessions,
         "history": history,
     }
     with open(path, "w", encoding="utf-8") as file:
         json.dump(result, file, ensure_ascii=False, separators=(",", ":"))
-    print(json.dumps({k: v for k, v in result.items() if k != "history"}, ensure_ascii=False))
+    print(json.dumps({k: v for k, v in result.items() if k not in ("history", "sessions")}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

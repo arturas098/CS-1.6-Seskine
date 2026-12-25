@@ -43,6 +43,7 @@ th { color: var(--muted); font-weight: 400; }
 details { margin-top: 12px; }
 summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0; }
 .scroll { max-height: 320px; overflow: auto; }
+#peopleTable table, #logBox table { min-width: 460px; }
 .bad { color: var(--bad); }
 [hidden] { display: none !important; }
 </style>
@@ -67,7 +68,6 @@ summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0;
 
   <section class="panel" id="playersPanel" hidden>
     <h2>Kas žaidžia</h2>
-    <p class="muted">Sąraše yra ir botai.</p>
     <table><thead><tr><th>Vardas</th><th>Fragai</th><th>Laikas</th></tr></thead><tbody id="players"></tbody></table>
   </section>
 
@@ -90,6 +90,18 @@ summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0;
       <table><thead><tr><th>Laikas</th><th>Žmonės</th><th>Botai</th><th>Mapas</th></tr></thead><tbody id="rows"></tbody></table>
     </div></details>
   </section>
+
+  <section class="panel">
+    <h2>Visi prisijungę žmonės</h2>
+    <p class="muted" id="totals"></p>
+    <div class="scroll" id="peopleTable" hidden>
+      <table><thead><tr><th>Vardas</th><th>Sužaista</th><th>Pirmą kartą</th><th>Paskutinį kartą</th></tr></thead><tbody id="people"></tbody></table>
+    </div>
+    <details id="logBox" hidden><summary>Prisijungimų logas</summary><div class="scroll">
+      <table><thead><tr><th>Vardas</th><th>Prisijungė</th><th>Matytas iki</th><th>Trukmė</th></tr></thead><tbody id="log"></tbody></table>
+    </div></details>
+    <p class="muted" style="margin-top:12px">Laikas apytikslis: serveris tikrinamas kas 5–15 min., todėl labai trumpi prisijungimai gali nepatekti. Pakeitęs vardą žaidėjas skaičiuojamas kaip naujas.</p>
+  </section>
 </main>
 
 <script>
@@ -107,6 +119,8 @@ const $ = id => document.getElementById(id);
 const format = (seconds, options) => new Intl.DateTimeFormat("lt-LT", options).format(seconds * 1000);
 const clock = s => format(s, { hour: "2-digit", minute: "2-digit" });
 const date = s => format(s, { month: "2-digit", day: "2-digit" });
+const day = s => format(s, { year: "numeric", month: "2-digit", day: "2-digit" });
+const length = s => s < HOUR ? `${Math.round(s / 60)} min.` : `${Math.floor(s / HOUR)} val. ${Math.floor(s % HOUR / 60)} min.`;
 let data = null, range = "day";
 
 function ago(seconds) {
@@ -213,6 +227,27 @@ function drawChart() {
   ]));
 }
 
+function drawPeople() {
+  const sessions = data.sessions || [], people = new Map();
+  for (const [name, start, end] of sessions) {
+    const person = people.get(name) || { name, seconds: 0, first: start, last: end };
+    person.seconds += end - start;
+    person.first = Math.min(person.first, start);
+    person.last = Math.max(person.last, end);
+    people.set(name, person);
+  }
+  const list = [...people.values()].sort((a, b) => b.seconds - a.seconds);
+  const total = list.reduce((sum, p) => sum + p.seconds, 0);
+  const since = `${day(data.history[0][0])} ${clock(data.history[0][0])}`;
+  $("totals").textContent = list.length
+    ? `Skirtingų vardų: ${list.length}. Iš viso sužaista ${length(total)} nuo ${since}.`
+    : `Dar niekas neprisijungė. Skaičiuojama nuo ${since}.`;
+  $("peopleTable").hidden = $("logBox").hidden = !list.length;
+  fillRows($("people"), list.map(p => [p.name, length(p.seconds), day(p.first), `${day(p.last)} ${clock(p.last)}`]));
+  fillRows($("log"), sessions.slice().sort((a, b) => b[1] - a[1])
+    .map(([name, start, end]) => [name, `${day(start)} ${clock(start)}`, clock(end), length(end - start)]));
+}
+
 function render() {
   const { info, online, players, updated } = data;
   const stale = Date.now() / 1000 - updated > 2 * HOUR;
@@ -224,8 +259,9 @@ function render() {
   $("slots").textContent = info ? info.max : "–";
   $("map").textContent = info ? info.map : "–";
   $("playersPanel").hidden = !players.length;
-  fillRows($("players"), players.map(p => [p.name, p.score, `${p.min} min.`]));
+  fillRows($("players"), players.map(p => [p.name, p.score, p.bot ? "botas" : length(p.seconds)]));
   drawChart();
+  drawPeople();
 }
 
 async function load() {
