@@ -6,19 +6,21 @@
 <title>Šeškinės serverio statistika</title>
 <meta name="description" content="Kiek žmonių ir botų dabar žaidžia CS 1.6 Šeškinės serveryje.">
 <style>
+html { background: var(--page); }
 :root {
   color-scheme: dark;
   --page: #1f231c; --panel: #2b3027; --lit: #4a5243; --shade: #14170f;
   --text: #eceee6; --muted: #aab19f; --humans: #d08a1c; --bots: #5b8fe0; --bad: #ef8a80;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 Tahoma, Verdana, "DejaVu Sans", sans-serif; }
-main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgb(20 23 15 / .1), rgb(20 23 15 / .45)), url("fonas.webp") center top / cover no-repeat; }
+body { margin: 0; color: var(--text); font: 16px/1.5 Tahoma, Verdana, "DejaVu Sans", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 34vh 16px 48px; }
 h1 { font-size: 24px; line-height: 1.25; margin: 0 0 4px; text-wrap: balance; }
 h2 { font-size: 16px; margin: 0; }
 p { margin: 0; }
 .muted { color: var(--muted); font-size: 14px; }
-.panel { background: var(--panel); border: 1px solid; border-color: var(--lit) var(--shade) var(--shade) var(--lit); padding: 16px; margin-top: 16px; }
+.panel { background: rgb(43 48 39 / .97); border: 1px solid; border-color: var(--lit) var(--shade) var(--shade) var(--lit); padding: 16px; margin-top: 16px; }
 .now { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: flex-end; }
 .now b { display: block; font-size: 24px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
 .now .hero b { font-size: 64px; line-height: 1; }
@@ -52,10 +54,9 @@ summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0;
 </head>
 <body>
 <main>
-  <h1>Šeškinės serverio statistika</h1>
-  <p class="muted" id="status" role="status">Kraunama…</p>
-
   <section class="panel" aria-label="Dabar serveryje">
+    <h1>Šeškinės serverio statistika</h1>
+    <p class="muted" id="status" role="status" style="margin-bottom:16px">Kraunama…</p>
     <div class="now">
       <div class="hero"><b id="humans">–</b><span class="muted"><i class="swatch" style="background:var(--humans)"></i>žmonių žaidžia</span></div>
       <div><b id="bots">–</b><span class="muted"><i class="swatch" style="background:var(--bots)"></i>botų</span></div>
