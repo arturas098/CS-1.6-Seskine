@@ -19,8 +19,10 @@
   --text: #fff; --muted: #a3a3a3; --green: #0aac23; --lime: #2fd048; --bots: #338ced; --bad: #ff7b72;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--text); font: 500 16px/1.4 Barlow, Roboto, sans-serif; }
-body::before { content: ""; position: absolute; inset: 0 0 auto; height: 460px; z-index: -1; background: linear-gradient(rgb(12 12 12 / .5), var(--page)), url("fonas.webp") 35% 30% / cover no-repeat; }
+html { background: var(--page); }
+body { margin: 0; color: var(--text); font: 500 16px/1.4 Barlow, Roboto, sans-serif; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: -1; background: linear-gradient(rgb(12 12 12 / .58), rgb(12 12 12 / .58)), url("plakatas.webp") center top / cover no-repeat; }
+h1, .status, .head h2 { text-shadow: 0 1px 3px #000, 0 0 12px rgb(0 0 0 / .7); }
 main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 112px; }
 h1, h2, p, ul { margin: 0; padding: 0; }
 h1 { font-size: 30px; line-height: 1.15; font-weight: 700; }
@@ -35,7 +37,7 @@ svg.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-w
 .card { background: var(--card); border-radius: 18px; padding: 16px; }
 .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; margin: 28px 0 8px; }
 .view > .head:first-child { margin-top: 20px; }
-.status { color: #d8d8d8; margin-top: 4px; }
+.status { color: #f0f0f0; margin-top: 4px; }
 
 .hero { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000 center / cover; margin-top: 20px; }
 .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / .45), transparent 40%, transparent 50%, rgb(0 0 0 / .75)); }
@@ -188,8 +190,8 @@ nav button[aria-current="page"] .icon { color: var(--lime); }
       <details id="logBox" hidden><summary><svg class="icon" aria-hidden="true"><use href="#go"/></svg>Žaidimo logas</summary><div class="scroll">
         <table><thead><tr><th>Vardas</th><th>Mapas</th><th>Nuo</th><th>Iki</th><th>Trukmė</th></tr></thead><tbody id="log"></tbody></table>
       </div></details>
+      <p class="muted note">Laikas apytikslis: serveris tikrinamas kas kelias minutes, todėl labai trumpi prisijungimai gali nepatekti. Pakeitęs vardą žaidėjas skaičiuojamas kaip naujas.</p>
     </div>
-    <p class="muted note">Laikas apytikslis: serveris tikrinamas kas kelias minutes, todėl labai trumpi prisijungimai gali nepatekti. Pakeitęs vardą žaidėjas skaičiuojamas kaip naujas.</p>
   </section>
 </main>
 
@@ -418,7 +420,7 @@ function render() {
   $("map").textContent = info ? mapLabel(info.map) : "–";
   $("mapFile").textContent = info ? info.map : "";
   const picture = info && PICTURES[mapLabel(info.map)];
-  $("hero").style.backgroundImage = picture ? `url(${picture})` : "url(fonas.webp)";
+  $("hero").style.backgroundImage = picture ? `url(${picture})` : "url(plakatas.webp)";
   $("playersPanel").hidden = !players.length;
   fillPeople($("players"), players.map(p => [null, p.name, p.bot ? "Botas" : `Žaidžia ${length(p.seconds)}`, `${p.score} fragų`]));
   drawMaps();
