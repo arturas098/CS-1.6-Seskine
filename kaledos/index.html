@@ -40,7 +40,7 @@ button, .btn { font: 700 17px/1.2 Barlow, Roboto, sans-serif; cursor: pointer; t
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
 
 /* Kiemas */
-.hero { position: relative; min-height: max(660px, 100svh); display: flex; flex-direction: column; justify-content: space-between; background: var(--night); isolation: isolate; padding: 28px var(--side) 84px; }
+.hero { position: relative; min-height: max(700px, 100svh); display: flex; flex-direction: column; justify-content: space-between; background: var(--night); isolation: isolate; padding: 28px var(--side) 84px; }
 .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 100%; z-index: -2; }
 #snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .drift { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 64px; fill: var(--snow); z-index: -1; }
@@ -98,8 +98,22 @@ footer a { font-weight: 700; padding: 8px 0; text-underline-offset: 4px; }
 
 @media (max-width: 759px), (max-aspect-ratio: 7/10) {
   .hero { background: var(--snow); padding-bottom: 8px; padding-top: 20px; }
-  .hero > img, #snow { height: calc(100% - 168px); }
-  .drift { bottom: 167px; height: 44px; }
+  .hero > img, #snow { height: calc(100% - 226px); }
+  .drift { bottom: 225px; height: 44px; }
+  .btn { min-height: 54px; padding: 8px; }
+  .btn.main { min-height: 60px; }
+  section { padding: 40px 16px 36px; }
+  .lights { margin-bottom: 8px; }
+  .more { display: flex; justify-content: center; margin-top: 16px; min-height: 54px; align-items: center; background: var(--ink); color: #fff; text-decoration: none; }
+  .join { padding: 0; }
+  .join img { height: 230px; min-height: 0; object-position: 40% 62%; }
+  .how { padding: 28px 16px 36px; }
+  .how ol { margin: 12px 0 22px; }
+  .ways { gap: 16px; }
+  .ways p { text-align: center; }
+  footer { display: grid; gap: 0; padding-top: 12px; }
+  footer a { min-height: 52px; display: flex; align-items: center; text-decoration: none; border-bottom: 1px solid #c3cfdc; }
+  footer a:last-child { border: 0; }
 }
 @media (min-width: 760px) and (min-aspect-ratio: 7/10) {
   .hero { padding-top: 48px; padding-bottom: 104px; }
@@ -113,10 +127,22 @@ footer a { font-weight: 700; padding: 8px 0; text-underline-offset: 4px; }
   .join { grid-template-columns: 1.15fr 1fr; }
   .how { padding: 64px var(--side) 72px 48px; }
 }
+@media (max-width: 479px) { #recent li { display: grid; line-height: 1.35; } }
+/* Paverstas telefonas */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hero { flex-direction: row; align-items: center; gap: 24px; min-height: 100svh; padding: 16px 24px 40px; }
+  .hero > img { object-position: 50% 70%; }
+  .drift { height: 36px; }
+  .greet { flex: 1; }
+  h1 { font-size: clamp(38px, 7vw, 60px); }
+  .console { flex: 0 0 350px; }
+  .console .field { font-size: 24px; padding: 8px 12px; }
+  .btn, .btn.main { min-height: 46px; }
+}
 /* Telefonas su įjungta „Desktop site“: ekranas siauras, bet naršyklė sako ~980 px */
 @media (min-width: 760px) and (max-aspect-ratio: 7/10) {
   body { zoom: 2.3; }
-  .hero { min-height: max(620px, calc(100svh / 2.3)); }
+  .hero { min-height: max(680px, calc(100svh / 2.3)); }
   h1 { font-size: 54px; }
   h2 { font-size: 34px; }
   .greet .go { font-size: 21px; }
@@ -141,7 +167,9 @@ footer a { font-weight: 700; padding: 8px 0; text-underline-offset: 4px; }
     <div class="row">
       <button class="btn main" data-copy="connect 95.81.82.16:10350">Kopijuoti kodą</button>
       <button class="btn" data-copy="95.81.82.16:10350">Kopijuoti tik IP</button>
-      <button class="btn" data-copy="Su šventom Kalėdom! Pakapok CS Šeškinėj: connect 95.81.82.16:10350 https://arturas098.github.io/CS-1.6-Seskine/kaledos/">Kopijuoti kvietimą</button>
+      <button class="btn" id="invite" data-copy="Su šventom Kalėdom! Pakapok CS Šeškinėj: connect 95.81.82.16:10350 https://arturas098.github.io/CS-1.6-Seskine/kaledos/">Kopijuoti kvietimą</button>
+      <a class="btn" href="https://counter-strike-boost.com/play/95.81.82.16:10350" target="_blank" rel="noopener">Žaisti per PC</a>
+      <a class="btn" href="https://combatskirmish.net/play?connect=95.81.82.16%3A10350" target="_blank" rel="noopener">Žaisti telefonu</a>
     </div>
   </div>
 </header>
@@ -167,8 +195,8 @@ footer a { font-weight: 700; padding: 8px 0; text-underline-offset: 4px; }
         <li>Spausk <kbd>Enter</kbd> ir kapok</li>
       </ol>
       <div class="ways">
-        <div><a class="btn main" href="https://combatskirmish.net/play?connect=95.81.82.16%3A10350" target="_blank" rel="noopener">Žaisti naršyklėje</a><p>Combat Skirmish. Be paskyros, veikia ir telefone.</p></div>
-        <div><a class="btn" href="https://counter-strike-boost.com/play/95.81.82.16:10350" target="_blank" rel="noopener">Žaisti per CS Boost</a><p>Kompiuterio naršyklėje, reikia nemokamos paskyros.</p></div>
+        <div><a class="btn main" href="https://counter-strike-boost.com/play/95.81.82.16:10350" target="_blank" rel="noopener">Žaisti naršyklėje (kompiuteriu)</a><p>Counter-Strike Boost. Reikia nemokamos paskyros.</p></div>
+        <div><a class="btn" href="https://combatskirmish.net/play?connect=95.81.82.16%3A10350" target="_blank" rel="noopener">Žaisti naršyklėje (telefonu)</a><p>Combat Skirmish. Be paskyros, bet gali labiau lagint.</p></div>
         <div><a class="btn" href="steam://connect/95.81.82.16:10350">Jungtis per Steam</a><p>Jei CS 1.6 jau įrašytas kompiuteryje.</p></div>
       </div>
     </div>
@@ -195,10 +223,17 @@ async function copy(text) {
   area.remove();
   return ok;
 }
+// Telefone kvietimą siunčiame per telefono dalinimosi langą (Messenger, WhatsApp ir t. t.)
+const canShare = navigator.share && matchMedia("(pointer: coarse)").matches;
+if (canShare) $("invite").textContent = "Siųsti draugams";
 for (const button of document.querySelectorAll("[data-copy]")) {
   const label = button.textContent;
   let timer;
   button.addEventListener("click", async () => {
+    if (canShare && button.id === "invite") {
+      try { await navigator.share({ text: button.dataset.copy }); return; }
+      catch (error) { if (error.name === "AbortError") return; }
+    }
     const said = await copy(button.dataset.copy) ? "Nukopijuota" : "Nepavyko, pažymėk ranka";
     button.textContent = $("said").textContent = said;
     clearTimeout(timer);
