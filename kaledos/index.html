@@ -56,7 +56,6 @@ h1 { font-size: clamp(54px, min(9vw, 14svh), 112px); line-height: 1.08; }
 .bar span { font-weight: 500; color: var(--vmuted); }
 .field { background: var(--vgui-dark); border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
 .stack { width: 100%; max-width: 560px; display: grid; gap: 10px; margin-top: 20px; }
-.stack .bar + .row { margin-top: 0; }
 .note { font-size: 15px; line-height: 1.3; color: var(--vmuted); margin-top: 8px; }
 .btn.play { background: var(--red); color: #fff; border-color: #ee7a7f #6d0c10 #6d0c10 #ee7a7f; font-size: 20px; min-height: 56px; }
 .btn.play:hover { background: #d8333a; }
@@ -170,12 +169,8 @@ footer a { font-weight: 700; padding: 8px 0; text-underline-offset: 4px; }
   </div>
   <div class="stack">
   <div class="win">
-    <div class="bar">Žaisti naršyklėje</div>
-    <div class="row">
-      <a class="btn play" href="https://counter-strike-boost.com/play/95.81.82.16:10350" target="_blank" rel="noopener">Kompiuteriu</a>
-      <a class="btn play" href="https://combatskirmish.net/play?connect=95.81.82.16%3A10350" target="_blank" rel="noopener">Telefonu</a>
-    </div>
-    <p class="note">Kompiuteriu reikia nemokamos paskyros</p>
+    <a class="btn play" href="https://counter-strike-boost.com/play/95.81.82.16:10350" target="_blank" rel="noopener">Žaisti naršyklėje</a>
+    <p class="note">Veikia kompiuteryje, reikia nemokamos paskyros</p>
   </div>
   <div class="win console">
     <div class="bar">Serverio kodas <span>Counter-Strike 1.6</span></div>
