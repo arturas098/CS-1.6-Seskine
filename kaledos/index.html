@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Su Kalėdom iš CS Šeškinės</title>
+<meta name="description" content="Pakapok CS Šeškinėj! connect 95.81.82.16:10350">
+<meta name="theme-color" content="#0e1e3a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Su Kalėdom! Pakapok CS Šeškinėj!">
+<meta property="og:description" content="CS 1.6 serveris: connect 95.81.82.16:10350">
+<meta property="og:url" content="https://arturas098.github.io/CS-1.6-Seskine/kaledos/">
+<meta property="og:image" content="https://arturas098.github.io/CS-1.6-Seskine/kaledos/dalintis.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M5 23 9 9l8-5 9 6 2 9-5 0-3-5 2 9z' fill='%23d8232a'/><path d='M3 22h22v6H3z' fill='%23fff'/><circle cx='27' cy='20' r='4' fill='%23fff'/></svg>">
+<link rel="preload" as="image" href="kiemas.webp">
+<style>
+@font-face { font-family: Anton; src: url(anton-latin.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Anton; src: url(anton-latin-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020; }
+@font-face { font-family: Barlow; font-weight: 500; src: url(../statistika/barlow-500-latin.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 500; src: url(../statistika/barlow-500-latin-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020; }
+@font-face { font-family: Barlow; font-weight: 700; src: url(../statistika/barlow-700-latin.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 700; src: url(../statistika/barlow-700-latin-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020; }
+:root {
+  --night: #0e1e3a; --snow: #e6edf4; --ink: #14233d; --ink2: #44546d;
+  --vgui: #4c5844; --vgui-dark: #3a4434; --hi: #8c9884; --lo: #262c21; --vtext: #eef2ea; --vmuted: #c9d1c2;
+  --amber: #ffb52e; --red: #c4232a;
+  --side: max(16px, calc((100vw - 1120px) / 2));
+}
+* { box-sizing: border-box; }
+html { background: var(--snow); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font: 500 17px/1.5 Barlow, Roboto, sans-serif; overflow-x: hidden; }
+h1, h2, p, ol, ul { margin: 0; padding: 0; }
+h1, h2 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-wrap: balance; }
+h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.12; }
+a { color: inherit; }
+button, .btn { font: 700 17px/1.2 Barlow, Roboto, sans-serif; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+/* Kiemas */
+.hero { position: relative; min-height: max(660px, 100svh); display: flex; flex-direction: column; justify-content: space-between; background: var(--night); isolation: isolate; padding: 28px var(--side) 84px; }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 100%; z-index: -2; }
+#snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.drift { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 64px; fill: var(--snow); z-index: -1; }
+.greet { color: #fff; max-width: 860px; }
+h1 { font-size: clamp(50px, 9vw, 112px); line-height: 1.08; }
+.greet div { display: inline-block; background: var(--red); padding: 9px 16px 10px; margin-top: 16px; }
+.greet .go { font: 700 clamp(21px, 2.6vw, 30px)/1.3 Barlow, sans-serif; }
+.greet .from { font-size: 18px; line-height: 1.35; }
+
+/* CS 1.6 langai */
+.win { background: var(--vgui); color: var(--vtext); border: 1px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); padding: 12px; }
+.bar { font-weight: 700; font-size: 16px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 12px; }
+.bar span { font-weight: 500; color: var(--vmuted); }
+.field { background: var(--vgui-dark); border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+.console { width: 100%; max-width: 560px; }
+.console .field { padding: 12px; font-family: Anton, Impact, sans-serif; font-size: clamp(22px, 6.6vw, 34px); line-height: 1.2; color: var(--amber); white-space: nowrap; user-select: all; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.btn { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 50px; padding: 8px 14px; border-radius: 0; text-decoration: none; background: var(--vgui); color: var(--vtext); border: 1px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); }
+.btn:hover { background: #5a6850; }
+.btn:active { border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+.btn.main { grid-column: 1 / -1; background: var(--amber); color: #221800; border-color: #ffe0a1 #8a5c05 #8a5c05 #ffe0a1; font-size: 20px; min-height: 56px; }
+.btn.main:hover { background: #ffc558; }
+
+/* Kas online */
+section { padding: 56px var(--side); }
+.lights { display: block; width: 100%; height: auto; margin: 4px 0 20px; overflow: visible; }
+.lights .wire { fill: none; stroke: #2c4a35; stroke-width: 2.5; }
+.lights .cap { fill: #2c4a35; }
+.lights .bulb { fill: #c3ced9; stroke: #8998a9; stroke-width: 1; }
+.lights .bot { fill: #7fa9d8; stroke: #4d79ab; }
+.lights .on { stroke: none; animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: .62; } }
+.now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 6px; }
+.now p { color: var(--ink2); }
+.boards { display: grid; gap: 16px; }
+.win li { list-style: none; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 14px; padding: 9px 12px; }
+.win li + li { border-top: 1px solid #4c5844; }
+.win li b { overflow-wrap: anywhere; flex: 1 1 140px; }
+.win li span { color: var(--vmuted); white-space: nowrap; }
+.win li.none { display: block; padding: 14px 12px; }
+.more { display: inline-block; margin-top: 18px; font-weight: 700; text-underline-offset: 4px; padding: 6px 0; }
+
+/* Prisijungimas */
+.join { background: var(--night); color: #fff; padding: 0; display: grid; }
+.join img { display: block; width: 100%; height: 100%; min-height: 330px; object-fit: cover; object-position: 38% 50%; }
+.how { padding: 40px 16px 56px; }
+.how ol { margin: 18px 0 30px; padding-left: 26px; }
+.how li { padding: 5px 0 5px 4px; }
+.how li::marker { font-weight: 700; color: var(--amber); }
+kbd { font: 700 16px Barlow, sans-serif; background: var(--vgui); border: 1px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); padding: 1px 9px; }
+.ways { display: grid; gap: 18px; }
+.ways p { color: #c4d0e4; font-size: 16px; margin-top: 6px; }
+footer { padding: 32px var(--side) calc(40px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 6px 28px; }
+footer a { font-weight: 700; padding: 8px 0; text-underline-offset: 4px; }
+
+@media (max-width: 759px) {
+  .hero { background: var(--snow); padding-bottom: 8px; padding-top: 20px; }
+  .hero > img, #snow { height: calc(100% - 168px); }
+  .drift { bottom: 167px; height: 44px; }
+}
+@media (min-width: 760px) {
+  .hero { padding-top: 48px; padding-bottom: 104px; }
+  .hero > img { object-position: 50% 100%; }
+  .drift { height: 88px; }
+  .boards { grid-template-columns: 1fr 1fr; align-items: start; }
+  section { padding-top: 72px; padding-bottom: 80px; }
+  .join { padding: 0; }
+}
+@media (min-width: 960px) {
+  .join { grid-template-columns: 1.15fr 1fr; }
+  .how { padding: 64px var(--side) 72px 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .lights .on { animation: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <img src="kiemas.webp" width="1920" height="1080" alt="Apsnigtas Šeškinės kiemas CS 1.6 žaidime, medžiai ir ginklas su Kalėdų lemputėmis">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <svg class="drift" viewBox="0 0 1200 88" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C130 14 260 22 400 48s260 26 420-4 260-34 380-4v48H0z"/></svg>
+  <div class="greet">
+    <h1>Sveiki, ima plane af su Kalėdom!</h1>
+    <div><p class="go">Pakapok CS Šeškinėj!</p>
+    <p class="from">Linkėjimai nuo Artūro</p></div>
+  </div>
+  <div class="win console">
+    <div class="bar">Serverio kodas <span>Counter-Strike 1.6</span></div>
+    <div class="field">connect 95.81.82.16:10350</div>
+    <div class="row">
+      <button class="btn main" data-copy="connect 95.81.82.16:10350">Kopijuoti kodą</button>
+      <button class="btn" data-copy="95.81.82.16:10350">Kopijuoti tik IP</button>
+      <button class="btn" data-copy="Su Kalėdom! Pakapok CS Šeškinėj: connect 95.81.82.16:10350 https://arturas098.github.io/CS-1.6-Seskine/kaledos/">Kopijuoti kvietimą</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="who">
+    <div class="now"><h2 id="who">Kas online</h2><p id="checked">Kraunama…</p></div>
+    <svg class="lights" id="lights" role="img" aria-label="Serverio vietos"></svg>
+    <div class="boards">
+      <div class="win"><div class="bar">Dabar serveryje <span id="map"></span></div><ul class="field" id="players"><li class="none">Kraunama…</li></ul></div>
+      <div class="win"><div class="bar">Paskutiniai pakapoję</div><ul class="field" id="recent"><li class="none">Kraunama…</li></ul></div>
+    </div>
+    <a class="more" href="../statistika/">Visa statistika ir grafikai</a>
+  </section>
+
+  <section class="join" aria-labelledby="join">
+    <img src="centras.webp" width="1300" height="696" loading="lazy" alt="CS 1.6 žaidėjas su Kalėdų Senelio kepure apsnigtame Centriuke">
+    <div class="how">
+      <h2 id="join">Kaip prisijungti</h2>
+      <ol>
+        <li>Paleisk CS 1.6 ir paspausk <kbd>~</kbd></li>
+        <li>Įklijuok nukopijuotą serverio kodą</li>
+        <li>Spausk <kbd>Enter</kbd> ir kapok</li>
+      </ol>
+      <div class="ways">
+        <div><a class="btn main" href="https://combatskirmish.net/play?connect=95.81.82.16%3A10350" target="_blank" rel="noopener">Žaisti naršyklėje</a><p>Combat Skirmish. Be paskyros, veikia ir telefone.</p></div>
+        <div><a class="btn" href="https://counter-strike-boost.com/play/95.81.82.16:10350" target="_blank" rel="noopener">Žaisti per CS Boost</a><p>Kompiuterio naršyklėje, reikia nemokamos paskyros.</p></div>
+        <div><a class="btn" href="steam://connect/95.81.82.16:10350">Jungtis per Steam</a><p>Jei CS 1.6 jau įrašytas kompiuteryje.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <a href="../statistika/">Serverio statistika</a>
+  <a href="../v03.html">Šeškinės 3D žemėlapis</a>
+  <a href="../de_centriukas/">Centriuko 3D žemėlapis</a>
+</footer>
+<div id="said" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Kopijavimas
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const area = document.createElement("textarea");
+  area.value = text; area.style.cssText = "position:fixed;top:0;opacity:0"; area.readOnly = true;
+  document.body.append(area); area.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  area.remove();
+  return ok;
+}
+for (const button of document.querySelectorAll("[data-copy]")) {
+  const label = button.textContent;
+  let timer;
+  button.addEventListener("click", async () => {
+    const said = await copy(button.dataset.copy) ? "Nukopijuota" : "Nepavyko, pažymėk ranka";
+    button.textContent = $("said").textContent = said;
+    clearTimeout(timer);
+    timer = setTimeout(() => { button.textContent = label; $("said").textContent = ""; }, 2000);
+  });
+}
+
+// Girlianda: viena lemputė = viena vieta serveryje
+const COLORS = ["#e02d33", "#f5a300", "#1f9d49", "#2779e0"];
+let shown = { humans: 0, bots: 0, max: 32 };
+function drawLights() {
+  const svg = $("lights"), width = svg.clientWidth || 360, { humans, bots, max } = shown;
+  const rows = width < 620 ? 2 : 1, each = Math.ceil(max / rows), step = width / each, r = Math.min(9, step * .3), gap = 74;
+  const height = rows * gap + 6, NS = "http://www.w3.org/2000/svg";
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.setAttribute("aria-label", `Žmonių ${humans}, botų ${bots}, vietų iš viso ${max}`);
+  svg.replaceChildren();
+  const add = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); svg.append(el); return el; };
+  const swag = width / (width < 620 ? 2 : 4);
+  const y = (x, row) => { const t = (x % swag) / swag; return 8 + row * gap + 26 * 4 * t * (1 - t); };
+  for (let row = 0; row < rows; row++) {
+    let d = "";
+    for (let x = 0; x <= width; x += 4) d += `${x ? "L" : "M"}${x} ${y(Math.min(x, width - .01), row).toFixed(1)}`;
+    add("path", { class: "wire", d });
+  }
+  for (let i = 0; i < max; i++) {
+    const row = Math.floor(i / each), x = (i % each + .5) * step, top = y(x, row), color = COLORS[i % 4];
+    add("rect", { class: "cap", x: x - r * .4, y: top, width: r * .8, height: r * .7 });
+    const kind = i < humans ? "on" : i < humans + bots ? "bot" : "";
+    if (kind === "on") add("circle", { cx: x, cy: top + r * 2, r: r * 2.4, fill: color, opacity: .22 });
+    const bulb = add("ellipse", { class: "bulb " + kind, cx: x, cy: top + r * 1.9, rx: r, ry: r * 1.35 });
+    if (kind === "on") { bulb.style.fill = color; bulb.style.animationDelay = `${-i * .37}s`; }
+  }
+}
+let lastWidth = 0;
+new ResizeObserver(() => { const w = $("lights").clientWidth; if (w !== lastWidth) { lastWidth = w; drawLights(); } }).observe($("lights").parentElement);
+
+// Serverio duomenys (tie patys kaip statistikos puslapyje)
+const SOURCES = [
+  ["https://raw.githubusercontent.com/arturas098/CS-1.6-Seskine/stats-data/stats.json", {}],
+  ["https://api.github.com/repos/arturas098/CS-1.6-Seskine/contents/stats.json?ref=stats-data", { Accept: "application/vnd.github.raw+json" }],
+];
+const mapName = map => /seskine/i.test(map) ? "Šeškinė" : /centriukas/i.test(map) ? "Centriukas" : map;
+function ago(time) {
+  const min = Math.max(0, Math.round((Date.now() / 1000 - time) / 60));
+  if (min < 1) return "ką tik";
+  if (min < 60) return `prieš ${min} min.`;
+  if (min < 48 * 60) return `prieš ${Math.round(min / 60)} val.`;
+  return `prieš ${Math.round(min / 1440)} d.`;
+}
+function fill(list, rows, empty) {
+  list.replaceChildren(...(rows.length ? rows.map(([name, note]) => {
+    const li = document.createElement("li"), b = document.createElement("b"), span = document.createElement("span");
+    b.textContent = name; span.textContent = note; li.append(b, span); return li;
+  }) : [Object.assign(document.createElement("li"), { className: "none", textContent: empty })]));
+}
+function render(data) {
+  const info = data.online ? data.info : null;
+  shown = info ? { humans: info.humans, bots: info.bots, max: info.max } : { ...shown, humans: 0, bots: 0 };
+  drawLights();
+  $("checked").textContent = (info ? `${info.humans} iš ${info.max} vietų užimta` + (info.bots ? `, botų: ${info.bots}` : "") : "Serveris neatsakė") + `. Tikrinta ${ago(data.updated)}`;
+  $("map").textContent = info ? mapName(info.map) : "";
+  const people = info ? (data.players || []).filter(p => !p.bot) : [];
+  fill($("players"), people.map(p => [p.name || "Jungiasi…", `Fragai: ${p.score}`]),
+    info ? "Per patikrinimą nieko nebuvo. Prisijunk pirmas, botai ateis paskui tave." : "Per patikrinimą serveris neatsakė. Pabandyk jungtis vis tiek.");
+  const last = new Map();
+  for (const [name, , end, map] of data.sessions || []) if (!last.has(name) || last.get(name)[0] < end) last.set(name, [end, map]);
+  fill($("recent"), [...last].sort((a, b) => b[1][0] - a[1][0]).slice(0, 6).map(([name, [end, map]]) => [name, `${mapName(map)}, ${ago(end)}`]), "Dar nieko neužfiksuota.");
+}
+async function load() {
+  for (const [url, headers] of SOURCES) {
+    try {
+      const response = await fetch(url, { headers, cache: "no-cache" });
+      if (response.ok) { render(await response.json()); return; }
+    } catch {}
+  }
+  if ($("checked").textContent === "Kraunama…") {
+    $("checked").textContent = "Nepavyko gauti duomenų";
+    fill($("players"), [], "Sąrašas nepasikrovė. Perkrauk puslapį."); fill($("recent"), [], "Sąrašas nepasikrovė.");
+  }
+}
+load();
+setInterval(() => { if (!document.hidden) load(); }, 120000);
+
+// Sniegas
+(() => {
+  const canvas = $("snow"), ctx = canvas.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w, h, flakes = [], visible = true, last = 0, running = false;
+  function size() {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = w * ratio; canvas.height = h * ratio; ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const count = Math.min(220, Math.round(w * h / 4200));
+    flakes = Array.from({ length: count }, () => { const near = Math.random() ** 2.4; return { x: Math.random() * w, y: Math.random() * h, r: .8 + near * 2.8, v: 22 + near * 62, p: Math.random() * 6.3, a: .45 + near * .45 }; });
+    draw(0);
+  }
+  function draw(dt) {
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#fff";
+    for (const f of flakes) {
+      f.p += dt; f.y += f.v * dt; f.x += Math.sin(f.p) * f.v * .22 * dt + f.v * .12 * dt;
+      if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+      if (f.x > w + 4) f.x = -4;
+      ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.3); ctx.fill();
+    }
+  }
+  function tick(now) {
+    if (!visible) { running = false; return; }
+    draw(Math.min(.05, (now - last) / 1000)); last = now; requestAnimationFrame(tick);
+  }
+  function start() { if (!still && !running && visible) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
+  new ResizeObserver(size).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(canvas);
+  size(); start();
+})();
+</script>
+</body>
+</html>
